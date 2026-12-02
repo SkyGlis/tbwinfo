@@ -11,6 +11,8 @@ window.LOCAIS = [
     notas: 'Postal 2025, nos campos de Grapeseed.' },
   { id: 'processo-cocaina', nome: 'Processo de Cocaína', x: 510, y: 6830, icone: '📦', cor: '#b8863f',
     notas: 'Crafting Station 12 (OX 12). Praia na ponta norte de Paleto Bay, junto ao postal 3026.' },
+  { id: 'processo-minerios', nome: 'Processo de Minérios', x: 2655, y: 2890, icone: '⛏️', cor: '#8a7f73',
+    notas: 'Crafting Station 21 (OX 21). Entrada da pedreira Davis Quartz, junto à Senora Freeway (postal 962).' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -33,4 +35,6 @@ window.CRAFTS = [
   { produto: 'Cocaína', local: 'apanha-erva-coca', ingredientes: {} },
   { produto: 'Meta',    local: 'apanha-meta',      ingredientes: {} },
   { produto: 'Embalagem de Cocaína', qtd: 1, local: 'processo-cocaina', ingredientes: { 'Cocaína': 5, 'Plástico': 2 }, tempo: '5s' },
+  { produto: 'Chapa de Cobre', qtd: 1, local: 'processo-minerios', ingredientes: { 'Cobre': 3 }, tempo: '1s' },
+  { produto: 'Chapa de Ferro', qtd: 1, local: 'processo-minerios', ingredientes: { 'Ferro': 3 }, tempo: '1s' },
 ];
