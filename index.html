@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crafts TBW</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+  /* Cores tiradas do menu de craft do servidor: oliva escuro + ocre. */
+  :root {
+    --fundo: #24231e; --painel: #2d2c25; --slot: #38362e; --linha: #4a473c;
+    --texto: #ece6d6; --suave: #a8a18f; --ocre: #d9a35c; --ocre-fundo: #4a3d29;
+    --titulo: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  * { scrollbar-color: var(--linha) transparent; }
+  body {
+    display: grid; grid-template-columns: 400px minmax(0, 1fr);
+    font: 15px/1.45 'Barlow Semi Condensed', system-ui, sans-serif;
+    background: var(--fundo); color: var(--texto);
+  }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ocre); outline-offset: 2px; }
+
+  aside { display: flex; flex-direction: column; min-height: 0; background: var(--painel); border-right: 1px solid var(--linha); }
+  .topo { padding: 22px 20px 16px; border-bottom: 1px solid var(--linha); }
+  h1 { margin: 0; font: 800 34px/1 var(--titulo); letter-spacing: .01em; }
+  .resumo { margin: 4px 0 14px; color: var(--suave); }
+  .busca { position: relative; }
+  #busca {
+    width: 100%; padding: 10px 36px 10px 12px; font: inherit; color: var(--texto);
+    background: var(--fundo); border: 1px solid var(--linha); border-radius: 3px;
+  }
+  #busca::placeholder { color: var(--suave); }
+  #busca:focus { outline: none; border-color: var(--ocre); }
+  #limpar {
+    position: absolute; right: 4px; top: 50%; translate: 0 -50%; width: 30px; height: 30px;
+    background: none; border: 0; color: var(--suave); font-size: 20px; cursor: pointer;
+  }
+  #limpar[hidden] { display: none; }
+
+  #lista { flex: 1; overflow: auto; padding-bottom: 20px; }
+  .grupo { margin: 18px 20px 4px; font-weight: 600; color: var(--ocre); }
+  .produto { padding: 14px 20px 16px; border-bottom: 1px solid var(--linha); }
+  .produto h2 { margin: 0 0 10px; font: 700 22px/1.1 var(--titulo); letter-spacing: .01em; }
+  .receita + .receita { margin-top: 14px; }
+
+  /* Receita desenhada como as ranhuras do jogo: entradas, seta, resultado. */
+  .slots { display: flex; align-items: center; gap: 6px; }
+  .slot {
+    position: relative; flex: 0 1 74px; min-width: 0; height: 62px; padding: 18px 4px 5px;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: var(--slot); border: 1px solid var(--linha); border-radius: 3px;
+    font-size: 13px; line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+  }
+  .slot .q {
+    position: absolute; top: 3px; right: 3px; padding: 0 5px; border-radius: 2px;
+    background: #15140f; color: #fff; font-size: 12px; font-weight: 600;
+  }
+  button.slot { cursor: pointer; }
+  button.slot:hover { border-color: var(--suave); }
+  .seta { color: var(--ocre); font-size: 18px; padding: 0 2px; }
+  .slot.saida { margin-left: auto; background: var(--ocre-fundo); border-color: var(--ocre); font-weight: 600; }
+  .pe { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; color: var(--suave); }
+  button.ir { padding: 0; background: none; border: 0; color: var(--ocre); cursor: pointer; text-align: left; }
+  button.ir:hover { text-decoration: underline; }
+  .vazio { margin: 24px 20px; color: var(--suave); }
+
+  #map { height: 100%; background: #143c6a; }
+  .blip {
+    width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px;
+    border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px #0006, 0 3px 8px #000a;
+  }
+  .blip.peq { width: 24px; height: 24px; border-width: 1.5px; box-shadow: 0 0 0 2px #0005, 0 2px 5px #0009; }
+  .leg { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 2px; border: 1.5px solid #fff; border-radius: 50%; vertical-align: -1px; }
+  .leaflet-control-layers-separator { border-top-color: var(--linha); }
+
+  /* Leaflet no mesmo tema do painel. */
+  .leaflet-container { font: inherit; }
+  .leaflet-bar a, .leaflet-control-layers, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip, .coords {
+    background: var(--painel); color: var(--texto); border-color: var(--linha);
+  }
+  .leaflet-bar, .leaflet-control-layers { border: 1px solid var(--linha) !important; box-shadow: 0 4px 14px #0008 !important; border-radius: 3px; }
+  .leaflet-bar a:hover { background: var(--slot); }
+  .leaflet-control-layers-expanded { padding: 8px 12px; }
+  .leaflet-popup-content-wrapper { border: 1px solid var(--linha); border-radius: 3px; box-shadow: 0 8px 24px #000a; }
+  .leaflet-popup-content { margin: 14px 16px; font-size: 14px; line-height: 1.4; }
+  .leaflet-popup-content h3 { margin: 0; font: 700 22px/1.1 var(--titulo); }
+  .leaflet-popup-content p { margin: 4px 0 10px; color: var(--suave); }
+  .leaflet-popup-content ul { margin: 0; padding: 0; list-style: none; }
+  .leaflet-popup-content li { padding: 5px 0; border-top: 1px solid var(--linha); }
+  .leaflet-popup-content li span { color: var(--suave); }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--suave); }
+  .leaflet-tooltip { border: 1px solid var(--linha); box-shadow: none; font-weight: 600; }
+  .leaflet-tooltip-top::before { border-top-color: var(--linha); }
+  .leaflet-control-attribution { background: #0009 !important; color: var(--suave); }
+  .leaflet-control-attribution a { color: var(--suave); }
+  .coords { padding: 4px 10px; border: 1px solid var(--linha); border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .coords:empty { display: none; }
+
+  @media (max-width: 760px) {
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 50vh minmax(0, 1fr); }
+    aside { border-right: 0; border-bottom: 1px solid var(--linha); }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="topo">
+    <h1>Crafts TBW</h1>
+    <p class="resumo" id="resumo"></p>
+    <div class="busca">
+      <input id="busca" type="search" placeholder="Procurar item, material ou estação" aria-label="Procurar" autocomplete="off">
+      <button id="limpar" type="button" aria-label="Limpar pesquisa" hidden>×</button>
+    </div>
+  </div>
+  <div id="lista" aria-live="polite"></div>
+</aside>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="dados.js"></script>
+<script src="oficinas.js"></script>
+<script>
+// Coordenadas do jogo direto no mapa: latLng = [y, x]. Calibrado com a grelha de 100 unidades dos tiles.
+const crs = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(0.020625, 117.3125, -0.020625, 172.6) });
+const map = L.map('map', { crs, minZoom: 1, maxZoom: 7, zoomSnap: 0.5 });
+map.fitBounds([[-4000, -3800], [8000, 4500]]);
+
+// ponytail: tiles remotos (github.com/VIRUXE/gtav-map-tiles); copiar para local se o site cair.
+const tiles = estilo => L.tileLayer(`https://viruxe.github.io/gtav-map-tiles/${estilo}/{z}/{x}-{y}.webp`, {
+  maxNativeZoom: 5, maxZoom: 7, noWrap: true, bounds: [[-4040, -5680], [8360, 6720]],
+  attribution: 'Mapa © Rockstar Games',
+});
+const camadas = { 'Satélite': tiles('satelite'), 'Estradas': tiles('atlas') };
+const oceano = { 'Satélite': '#143c6a', 'Estradas': '#0fa8d2' };
+camadas['Satélite'].addTo(map);
+const controlo = L.control.layers(camadas, null, { collapsed: innerWidth < 760 }).addTo(map);
+map.on('baselayerchange', e => { map.getContainer().style.background = oceano[e.name]; });
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const ings = c => Object.entries(c.ingredientes || {});
+const textoIngs = c => ings(c).map(([i, q]) => `${esc(q)} ${esc(i)}`).join(', ') || 'sem ingredientes registados';
+
+const locais = Object.fromEntries(LOCAIS.map(l => [l.id, l]));
+const marcadores = {};
+for (const l of LOCAIS) {
+  const icon = L.divIcon({ className: '', html: `<div class="blip" style="background:${esc(l.cor || '#d9a35c')}">${esc(l.icone || '🔧')}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+  marcadores[l.id] = L.marker([l.y, l.x], { icon, title: l.nome })
+    .bindTooltip(esc(l.nome), { direction: 'top', offset: [0, -14] })
+    .bindPopup(() => {
+      const aqui = CRAFTS.filter(c => c.local === l.id);
+      return `<h3>${esc(l.nome)}</h3><p>${l.notas ? `${esc(l.notas)}<br>` : ''}X ${Math.round(l.x)}, Y ${Math.round(l.y)}</p>
+        <ul>${aqui.map(c => `<li><b>${esc(c.qtd || 1)} ${esc(c.produto)}</b> <span>com ${textoIngs(c)}</span></li>`).join('') || '<li>Sem crafts registados</li>'}</ul>`;
+    }, { maxHeight: 340, minWidth: 260 })
+    .addTo(map);
+}
+
+// Oficinas de veículos do GTA Online, numa camada que se liga e desliga no controlo do mapa.
+const corOficina = '#3d7fb8';
+const iconeOficina = L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -11],
+  html: `<div class="blip peq" style="background:${corOficina}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5a3 3 0 0 0-2.8 4.1L2.5 11.8a1.2 1.2 0 0 0 1.7 1.7l5.2-5.2a3 3 0 0 0 4.1-2.8l-1.8 1.8-1.7-.4-.4-1.7z"/></svg></div>` });
+const oficinas = L.layerGroup(OFICINAS.map(o => L.marker([o.y, o.x], { icon: iconeOficina, title: o.nome, zIndexOffset: -100 })
+  .bindTooltip(esc(o.nome), { direction: 'top', offset: [0, -11] })
+  .bindPopup(`<h3>${esc(o.nome)}</h3><p>${esc(o.zona)}<br>X ${Math.round(o.x)}, Y ${Math.round(o.y)}</p>`))).addTo(map);
+controlo.addOverlay(oficinas, `<span class="leg" style="background:${corOficina}"></span>Oficinas (${OFICINAS.length})`);
+
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function irPara(id) {
+  const m = marcadores[id];
+  if (!m) return;
+  m.addTo(map);
+  if (calmo) { map.setView(m.getLatLng(), 5); m.openPopup(); return; }
+  map.once('moveend', () => m.openPopup());
+  map.flyTo(m.getLatLng(), 5);
+}
+
+const lista = document.getElementById('lista');
+const busca = document.getElementById('busca');
+const limpar = document.getElementById('limpar');
+document.getElementById('resumo').textContent =
+  `${plural(CRAFTS.length, 'receita', 'receitas')} em ${plural(LOCAIS.length, 'estação', 'estações')}`;
+
+const receitaHTML = c => {
+  const l = locais[c.local];
+  return `<div class="receita">
+    <div class="slots">
+      ${ings(c).map(([i, q]) => `<button class="slot" data-busca="${esc(i)}" title="Ver como obter ${esc(i)}"><span class="q">${esc(q)}</span>${esc(i)}</button>`).join('')}
+      <span class="seta" aria-label="dá">➜</span>
+      <div class="slot saida"><span class="q">${esc(c.qtd || 1)}</span>${esc(c.produto)}</div>
+    </div>
+    <div class="pe">
+      ${l ? `<button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button>` : '<span>Estação por descobrir</span>'}
+      ${c.tempo ? `<span>${esc(c.tempo)}</span>` : ''}
+    </div>
+    ${c.notas ? `<div class="pe">${esc(c.notas)}</div>` : ''}
+  </div>`;
+};
+
+const blocos = cs => {
+  const porProduto = new Map();
+  for (const c of cs) porProduto.set(c.produto, [...(porProduto.get(c.produto) || []), c]);
+  return [...porProduto.keys()].sort((a, b) => a.localeCompare(b, 'pt'))
+    .map(p => `<section class="produto"><h2>${esc(p)}</h2>${porProduto.get(p).map(receitaHTML).join('')}</section>`).join('');
+};
+
+function render() {
+  const bruto = busca.value.trim();
+  const q = norm(bruto);
+  limpar.hidden = !bruto;
+  const hits = CRAFTS.filter(c => !q || [c.produto, locais[c.local]?.nome, ...Object.keys(c.ingredientes || {})].some(t => norm(t).includes(q)));
+
+  // Com pesquisa: primeiro como se faz o item, depois onde é usado como material.
+  const fazer = q ? hits.filter(c => norm(c.produto).includes(q) || norm(locais[c.local]?.nome).includes(q)) : hits;
+  const usam = hits.filter(c => !fazer.includes(c));
+  lista.innerHTML = !hits.length
+    ? `<p class="vazio">${CRAFTS.length ? `Nada encontrado para “${esc(bruto)}”. Experimenta outro nome ou parte dele.` : 'Ainda não há receitas. Envia prints das estações ao Claude para as adicionar.'}</p>`
+    : (fazer.length && usam.length ? `<p class="grupo">Como fazer</p>` : '') + blocos(fazer)
+      + (usam.length ? `<p class="grupo">Usam ${esc(bruto)} como material</p>` + blocos(usam) : '');
+
+  // Com pesquisa ativa, o mapa só mostra as estações com resultados.
+  const ativos = new Set(hits.map(c => c.local));
+  for (const l of LOCAIS) {
+    const mostra = !q || ativos.has(l.id) || norm(l.nome).includes(q);
+    mostra ? marcadores[l.id].addTo(map) : marcadores[l.id].remove();
+  }
+}
+lista.addEventListener('click', e => {
+  const local = e.target.closest('[data-local]');
+  if (local) return irPara(local.dataset.local);
+  const item = e.target.closest('[data-busca]');
+  if (item) { busca.value = item.dataset.busca; render(); lista.scrollTop = 0; }
+});
+busca.addEventListener('input', render);
+limpar.addEventListener('click', () => { busca.value = ''; render(); busca.focus(); });
+render();
+
+// Coordenadas sob o cursor e no clique, para registar novas estações.
+const info = L.control({ position: 'bottomleft' });
+info.onAdd = () => L.DomUtil.create('div', 'coords');
+info.addTo(map);
+const fmt = ll => `X ${Math.round(ll.lng)}, Y ${Math.round(ll.lat)}`;
+map.on('mousemove', e => { info.getContainer().textContent = fmt(e.latlng); });
+map.on('click', e => L.popup().setLatLng(e.latlng).setContent(fmt(e.latlng)).openOn(map));
+</script>
+</body>
+</html>
