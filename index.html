@@ -146,7 +146,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const ings = c => Object.entries(c.ingredientes || {});
-const textoIngs = c => ings(c).map(([i, q]) => `${esc(q)} ${esc(i)}`).join(', ') || 'sem ingredientes registados';
+const textoIngs = c => ings(c).map(([i, q]) => `${esc(q)} ${esc(i)}`).join(', ') || 'apanha no local';
 
 const locais = Object.fromEntries(LOCAIS.map(l => [l.id, l]));
 const marcadores = {};
@@ -157,7 +157,7 @@ for (const l of LOCAIS) {
     .bindPopup(() => {
       const aqui = CRAFTS.filter(c => c.local === l.id);
       return `<h3>${esc(l.nome)}</h3><p>${l.notas ? `${esc(l.notas)}<br>` : ''}X ${Math.round(l.x)}, Y ${Math.round(l.y)}</p>
-        <ul>${aqui.map(c => `<li><b>${esc(c.qtd || 1)} ${esc(c.produto)}</b> <span>com ${textoIngs(c)}</span></li>`).join('') || '<li>Sem crafts registados</li>'}</ul>`;
+        <ul>${aqui.map(c => `<li><b>${c.qtd ? esc(c.qtd) + ' ' : ''}${esc(c.produto)}</b> <span>com ${textoIngs(c)}</span></li>`).join('') || '<li>Sem crafts registados</li>'}</ul>`;
     }, { maxHeight: 340, minWidth: 260 })
     .addTo(map);
 }
@@ -185,15 +185,15 @@ const lista = document.getElementById('lista');
 const busca = document.getElementById('busca');
 const limpar = document.getElementById('limpar');
 document.getElementById('resumo').textContent =
-  `${plural(CRAFTS.length, 'receita', 'receitas')} em ${plural(LOCAIS.length, 'estação', 'estações')}`;
+  `${plural(CRAFTS.length, 'receita', 'receitas')} em ${plural(LOCAIS.length, 'local', 'locais')}`;
 
 const receitaHTML = c => {
   const l = locais[c.local];
   return `<div class="receita">
     <div class="slots">
-      ${ings(c).map(([i, q]) => `<button class="slot" data-busca="${esc(i)}" title="Ver como obter ${esc(i)}"><span class="q">${esc(q)}</span>${esc(i)}</button>`).join('')}
+      ${ings(c).map(([i, q]) => `<button class="slot" data-busca="${esc(i)}" title="Ver como obter ${esc(i)}"><span class="q">${esc(q)}</span>${esc(i)}</button>`).join('') || '<div class="slot">Apanha</div>'}
       <span class="seta" aria-label="dá">➜</span>
-      <div class="slot saida"><span class="q">${esc(c.qtd || 1)}</span>${esc(c.produto)}</div>
+      <div class="slot saida">${c.qtd ? `<span class="q">${esc(c.qtd)}</span>` : ''}${esc(c.produto)}</div>
     </div>
     <div class="pe">
       ${l ? `<button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button>` : '<span>Estação por descobrir</span>'}
