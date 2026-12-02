@@ -9,6 +9,8 @@ window.LOCAIS = [
     notas: 'Zona de Plantação ilegal. Postal 1051, a leste da Senora Freeway, Grapeseed.' },
   { id: 'apanha-meta', nome: 'Apanha de Meta', x: 2115, y: 4980, icone: '🧪', cor: '#3f9fb8',
     notas: 'Postal 2025, nos campos de Grapeseed.' },
+  { id: 'processo-cocaina', nome: 'Processo de Cocaína', x: 510, y: 6830, icone: '📦', cor: '#b8863f',
+    notas: 'Crafting Station 12 (OX 12). Praia na ponta norte de Paleto Bay, junto ao postal 3026.' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -30,4 +32,5 @@ window.CRAFTS = [
   { produto: 'Erva',    local: 'apanha-erva-coca', ingredientes: {} },
   { produto: 'Cocaína', local: 'apanha-erva-coca', ingredientes: {} },
   { produto: 'Meta',    local: 'apanha-meta',      ingredientes: {} },
+  { produto: 'Embalagem de Cocaína', qtd: 1, local: 'processo-cocaina', ingredientes: { 'Cocaína': 5, 'Plástico': 2 }, tempo: '5s' },
 ];
