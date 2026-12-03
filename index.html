@@ -70,6 +70,26 @@
   button.ir:hover { text-decoration: underline; }
   .vazio { margin: 24px 20px; color: var(--suave); }
 
+  /* Calculadora de cada receita. */
+  .calc { margin-top: 8px; }
+  .calc summary { width: fit-content; color: var(--ocre); cursor: pointer; }
+  .calc summary:hover { text-decoration: underline; }
+  .calc[open] { padding: 10px 12px 12px; background: var(--fundo); border: 1px solid var(--linha); border-radius: 3px; }
+  .calc[open] summary { margin-bottom: 8px; }
+  .calc label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .calc input {
+    width: 84px; padding: 5px 8px; font: inherit; color: var(--texto);
+    background: var(--slot); border: 1px solid var(--linha); border-radius: 3px;
+  }
+  .calc input:focus { outline: none; border-color: var(--ocre); }
+  .calc .tenho { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+  .calc .tenho label { justify-content: space-between; }
+  .calc h4 { margin: 14px 0 6px; font-weight: 600; color: var(--suave); }
+  .res { margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .res p { margin: 0; }
+  .res ul { margin: 4px 0 0; padding-left: 18px; }
+  .res .fraco { color: var(--suave); }
+
   #map { height: 100%; background: #143c6a; }
   .blip {
     width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px;
@@ -200,8 +220,79 @@ const receitaHTML = c => {
       ${c.tempo ? `<span>${esc(c.tempo)}</span>` : ''}
     </div>
     ${c.notas ? `<div class="pe">${esc(c.notas)}</div>` : ''}
+    ${ings(c).length ? calcHTML(c) : ''}
   </div>`;
 };
+
+// ---------- Calculadora ----------
+const num = n => n.toLocaleString('pt-PT');
+const lista_ = m => `<ul>${[...m].map(([i, v]) => `<li>${num(v)} ${esc(i)}</li>`).join('')}</ul>`;
+const duracao = s => s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}s` : ''}` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+
+const calcHTML = c => `<details class="calc" data-i="${CRAFTS.indexOf(c)}">
+  <summary>Calculadora</summary>
+  <label>Quero fazer <input type="number" min="0" step="1" inputmode="numeric" value="${c.qtd || 1}" data-quero aria-label="Quantidade de ${esc(c.produto)} a fazer"> ${esc(c.produto)}</label>
+  <div class="res" data-res="quero"></div>
+  <h4>Tenho</h4>
+  <div class="tenho">${ings(c).map(([i]) => `<label>${esc(i)} <input type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-tenho="${esc(i)}"></label>`).join('')}</div>
+  <div class="res" data-res="tenho"></div>
+</details>`;
+
+// Tudo o que é preciso para fazer n de um produto, descendo pelas receitas dos materiais.
+// O que sobra de um craft intermédio é reaproveitado antes de fazer mais.
+// ponytail: usa a primeira receita de cada produto; escolher entre receitas quando houver mais que uma.
+function planear(produto, n) {
+  const base = new Map(), passos = new Map(), stock = new Map(), fundo = new Map();
+  const soma = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+  (function pedir(p, falta, cadeia) {
+    const usa = Math.min(stock.get(p) || 0, falta);
+    if (usa) { stock.set(p, stock.get(p) - usa); falta -= usa; }
+    if (!falta) return;
+    const r = CRAFTS.find(c => c.produto === p && ings(c).length);
+    if (!r || cadeia.includes(p)) return soma(base, p, falta);
+    const k = Math.ceil(falta / (r.qtd || 1));
+    soma(passos, p, k);
+    fundo.set(p, Math.max(fundo.get(p) || 0, cadeia.length));
+    soma(stock, p, k * (r.qtd || 1) - falta);
+    for (const [i, v] of ings(r)) pedir(i, v * k, [...cadeia, p]);
+  })(produto, n, []);
+  // Ordem de fazer: primeiro o que está mais no fundo da cadeia.
+  return { base, passos: new Map([...passos].sort(([a], [b]) => fundo.get(b) - fundo.get(a))) };
+}
+
+function calcular(el) {
+  const c = CRAFTS[el.dataset.i], q = c.qtd || 1, seg = parseInt(c.tempo) || 0;
+
+  const quero = Math.max(0, Math.floor(+el.querySelector('[data-quero]').value || 0));
+  let html = '<p class="fraco">Escreve quantos queres fazer.</p>';
+  if (quero) {
+    const k = Math.ceil(quero / q), sobra = k * q - quero;
+    html = `<p><b>${num(k)} ${k === 1 ? 'craft' : 'crafts'}</b> dão ${num(k * q)} ${esc(c.produto)}${sobra ? ` (sobram ${num(sobra)})` : ''}${seg ? `, em ${duracao(k * seg)}` : ''}. Precisas de:</p>
+      ${lista_(ings(c).map(([i, v]) => [i, v * k]))}`;
+    const { base, passos } = planear(c.produto, quero);
+    passos.delete(c.produto);
+    if (passos.size) html += `<h4>Do zero</h4><p>Junta:</p>${lista_(base)}
+      <p>E faz antes:</p><ul>${[...passos].map(([p, k]) => {
+        const r = CRAFTS.find(x => x.produto === p && ings(x).length);
+        return `<li>${num(k * (r.qtd || 1))} ${esc(p)} (${num(k)} ${k === 1 ? 'craft' : 'crafts'}${locais[r.local] ? `, ${esc(locais[r.local].nome)}` : ''})</li>`;
+      }).join('')}</ul>`;
+  }
+  el.querySelector('[data-res="quero"]').innerHTML = html;
+
+  const tenho = ings(c).map(([i, v]) => [i, v, Math.max(0, Math.floor(+el.querySelector(`[data-tenho="${CSS.escape(i)}"]`).value || 0))]);
+  html = '<p class="fraco">Escreve o que tens de cada material.</p>';
+  if (tenho.some(([, , t]) => t)) {
+    const k = Math.min(...tenho.map(([, v, t]) => Math.floor(t / v)));
+    const sobra = tenho.filter(([, v, t]) => t - v * k).map(([i, v, t]) => [i, t - v * k]);
+    const falta = tenho.filter(([, v, t]) => t < v * (k + 1)).map(([i, v, t]) => [i, v * (k + 1) - t]);
+    html = k
+      ? `<p>Dá para <b>${num(k)} ${k === 1 ? 'craft' : 'crafts'}</b>: ${num(k * q)} ${esc(c.produto)}${seg ? `, em ${duracao(k * seg)}` : ''}.</p>
+         ${sobra.length ? `<p>Sobra:</p>${lista_(sobra)}` : '<p>Não sobra nada.</p>'}`
+      : '<p>Ainda não dá para nenhum craft.</p>';
+    html += `<p class="fraco">${k ? 'Para mais um craft falta' : 'Falta'}:</p>${lista_(falta)}`;
+  }
+  el.querySelector('[data-res="tenho"]').innerHTML = html;
+}
 
 const blocos = cs => {
   const porProduto = new Map();
@@ -223,6 +314,7 @@ function render() {
     ? `<p class="vazio">${CRAFTS.length ? `Nada encontrado para “${esc(bruto)}”. Experimenta outro nome ou parte dele.` : 'Ainda não há receitas. Envia prints das estações ao Claude para as adicionar.'}</p>`
     : (fazer.length && usam.length ? `<p class="grupo">Como fazer</p>` : '') + blocos(fazer)
       + (usam.length ? `<p class="grupo">Usam ${esc(bruto)} como material</p>` + blocos(usam) : '');
+  lista.querySelectorAll('.calc').forEach(calcular);
 
   // Com pesquisa ativa, o mapa só mostra as estações com resultados.
   const ativos = new Set(hits.map(c => c.local));
@@ -238,6 +330,7 @@ lista.addEventListener('click', e => {
   if (item) { busca.value = item.dataset.busca; render(); lista.scrollTop = 0; }
 });
 busca.addEventListener('input', render);
+lista.addEventListener('input', e => { const el = e.target.closest('.calc'); if (el) calcular(el); });
 limpar.addEventListener('click', () => { busca.value = ''; render(); busca.focus(); });
 render();
 
