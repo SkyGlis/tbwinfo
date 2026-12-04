@@ -60,10 +60,15 @@
   /* Receita desenhada como as ranhuras do jogo: entradas, seta, resultado. */
   .slots { display: flex; align-items: center; gap: 6px; }
   .slot {
-    position: relative; flex: 0 1 74px; min-width: 0; height: 62px; padding: 18px 4px 5px;
-    display: flex; align-items: flex-end; justify-content: center;
+    position: relative; flex: 0 1 74px; min-width: 0; min-height: 76px; padding: 8px 4px 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
     background: var(--slot); border: 1px solid var(--linha); border-radius: 3px;
     font-size: 13px; line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+  }
+  .ico { font-size: 24px; line-height: 1; }
+  .ico.mono {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 3px;
+    font: 700 16px/1 var(--titulo); color: #fff;
   }
   .slot .q {
     position: absolute; top: 3px; right: 3px; padding: 0 5px; border-radius: 2px;
@@ -219,13 +224,20 @@ const limpar = document.getElementById('limpar');
 document.getElementById('resumo').textContent =
   `${plural(CRAFTS.length, 'receita', 'receitas')} em ${plural(LOCAIS.length, 'local', 'locais')}`;
 
+// Imagem do item: emoji de ICONES, ou a inicial num quadrado com cor tirada do nome.
+const icone = nome => {
+  if (ICONES[nome]) return `<span class="ico" aria-hidden="true">${ICONES[nome]}</span>`;
+  const h = [...nome].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7) % 360;
+  return `<span class="ico mono" aria-hidden="true" style="background:hsl(${h} 30% 38%)">${esc(nome.trim()[0] || '?').toUpperCase()}</span>`;
+};
+
 const receitaHTML = c => {
   const l = locais[c.local];
   return `<div class="receita">
     <div class="slots">
-      ${ings(c).map(([i, q]) => `<button class="slot" data-busca="${esc(i)}" title="Ver como obter ${esc(i)}"><span class="q">${esc(q)}</span>${esc(i)}</button>`).join('') || '<div class="slot">Apanha</div>'}
+      ${ings(c).map(([i, q]) => `<button class="slot" data-busca="${esc(i)}" title="Ver como obter ${esc(i)}"><span class="q">${esc(q)}</span>${icone(i)}${esc(i)}</button>`).join('') || '<div class="slot"><span class="ico" aria-hidden="true">🧺</span>Apanha</div>'}
       <span class="seta" aria-label="dá">➜</span>
-      <div class="slot saida">${c.qtd ? `<span class="q">${esc(c.qtd)}</span>` : ''}${esc(c.produto)}</div>
+      <div class="slot saida">${c.qtd ? `<span class="q">${esc(c.qtd)}</span>` : ''}${icone(c.produto)}${esc(c.produto)}</div>
     </div>
     <div class="pe">
       ${l ? `<button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button>` : '<span>Estação por descobrir</span>'}

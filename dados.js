@@ -38,3 +38,13 @@ window.CRAFTS = [
   { produto: 'Chapa de Cobre', qtd: 1, local: 'processo-minerios', ingredientes: { 'Cobre': 3 }, tempo: '1s' },
   { produto: 'Chapa de Ferro', qtd: 1, local: 'processo-minerios', ingredientes: { 'Ferro': 3 }, tempo: '1s' },
 ];
+
+// Imagem de cada item na lista (emoji). Itens sem imagem aqui mostram a inicial num quadrado.
+window.ICONES = {
+  '.44 Magnum': '🔫', 'SNS Pistol': '🔫', 'Crossbow': '🏹', 'Arrow Ammo': '🎯',
+  'Gunpowder': '🧨', 'Shells': '💥', 'Lockpick': '🗝️', 'Scrap Metal': '🔩',
+  'Gasolina': '⛽', 'Gasolina 2T': '🛢️', 'Óleo': '🫗', 'Plástico': '🧴',
+  'Madeira': '🪵', 'Carvão': '⚫', 'Pedra': '🪨', 'Sulfur': '🟡',
+  'Cobre': '🟠', 'Ferro': '⚙️', 'Chapa de Cobre': '🟧', 'Chapa de Ferro': '⬜',
+  'Erva': '🌿', 'Cocaína': '❄️', 'Meta': '💎', 'Embalagem de Cocaína': '📦',
+};
