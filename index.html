@@ -42,6 +42,14 @@
     background: none; border: 0; color: var(--suave); font-size: 20px; cursor: pointer;
   }
   #limpar[hidden] { display: none; }
+  #filtro { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--suave); }
+  #filtro[hidden] { display: none; }
+  #filtro button {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; cursor: pointer;
+    background: var(--ocre-fundo); border: 1px solid var(--ocre); border-radius: 3px; font-weight: 600;
+  }
+  #filtro button span { color: var(--suave); font-size: 18px; line-height: 1; }
+  #filtro button:hover span { color: var(--texto); }
 
   #lista { flex: 1; overflow: auto; padding-bottom: 20px; }
   .grupo { margin: 18px 20px 4px; font-weight: 600; color: var(--ocre); }
@@ -137,6 +145,7 @@
       <input id="busca" type="search" placeholder="Procurar item, material ou estação" aria-label="Procurar" autocomplete="off">
       <button id="limpar" type="button" aria-label="Limpar pesquisa" hidden>×</button>
     </div>
+    <div id="filtro" hidden></div>
   </div>
   <div id="lista" aria-live="polite"></div>
 </aside>
@@ -170,6 +179,7 @@ const textoIngs = c => ings(c).map(([i, q]) => `${esc(q)} ${esc(i)}`).join(', ')
 
 const locais = Object.fromEntries(LOCAIS.map(l => [l.id, l]));
 const marcadores = {};
+let filtroLocal = null; // estação selecionada no mapa: a lista só mostra os crafts dela
 for (const l of LOCAIS) {
   const icon = L.divIcon({ className: '', html: `<div class="blip" style="background:${esc(l.cor || '#d9a35c')}">${esc(l.icone || '🔧')}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
   marcadores[l.id] = L.marker([l.y, l.x], { icon, title: l.nome })
@@ -179,6 +189,8 @@ for (const l of LOCAIS) {
       return `<h3>${esc(l.nome)}</h3><p>${l.notas ? `${esc(l.notas)}<br>` : ''}X ${Math.round(l.x)}, Y ${Math.round(l.y)}</p>
         <ul>${aqui.map(c => `<li><b>${c.qtd ? esc(c.qtd) + ' ' : ''}${esc(c.produto)}</b> <span>com ${textoIngs(c)}</span></li>`).join('') || '<li>Sem crafts registados</li>'}</ul>`;
     }, { maxHeight: 340, minWidth: 260 })
+    .on('popupopen', () => { filtroLocal = l.id; render(); lista.scrollTop = 0; })
+    .on('popupclose', () => { if (filtroLocal === l.id) { filtroLocal = null; render(); } })
     .addTo(map);
 }
 
@@ -305,19 +317,25 @@ function render() {
   const bruto = busca.value.trim();
   const q = norm(bruto);
   limpar.hidden = !bruto;
-  const hits = CRAFTS.filter(c => !q || [c.produto, locais[c.local]?.nome, ...Object.keys(c.ingredientes || {})].some(t => norm(t).includes(q)));
+  const todos = CRAFTS.filter(c => !q || [c.produto, locais[c.local]?.nome, ...Object.keys(c.ingredientes || {})].some(t => norm(t).includes(q)));
+  const hits = filtroLocal ? todos.filter(c => c.local === filtroLocal) : todos;
+  const sel = locais[filtroLocal];
+  filtro.hidden = !sel;
+  filtro.innerHTML = sel ? `Só de <button type="button" aria-label="Mostrar todas as estações">${esc(sel.icone || '📍')} ${esc(sel.nome)} <span aria-hidden="true">×</span></button>` : '';
 
   // Com pesquisa: primeiro como se faz o item, depois onde é usado como material.
   const fazer = q ? hits.filter(c => norm(c.produto).includes(q) || norm(locais[c.local]?.nome).includes(q)) : hits;
   const usam = hits.filter(c => !fazer.includes(c));
   lista.innerHTML = !hits.length
-    ? `<p class="vazio">${CRAFTS.length ? `Nada encontrado para “${esc(bruto)}”. Experimenta outro nome ou parte dele.` : 'Ainda não há receitas. Envia prints das estações ao Claude para as adicionar.'}</p>`
+    ? `<p class="vazio">${!CRAFTS.length ? 'Ainda não há receitas. Envia prints das estações ao Claude para as adicionar.'
+        : sel ? `${esc(sel.nome)} não tem nada com “${esc(bruto)}”. Tira o filtro da estação para procurar em todas.`
+        : `Nada encontrado para “${esc(bruto)}”. Experimenta outro nome ou parte dele.`}</p>`
     : (fazer.length && usam.length ? `<p class="grupo">Como fazer</p>` : '') + blocos(fazer)
       + (usam.length ? `<p class="grupo">Usam ${esc(bruto)} como material</p>` + blocos(usam) : '');
   lista.querySelectorAll('.calc').forEach(calcular);
 
   // Com pesquisa ativa, o mapa só mostra as estações com resultados.
-  const ativos = new Set(hits.map(c => c.local));
+  const ativos = new Set(todos.map(c => c.local));
   for (const l of LOCAIS) {
     const mostra = !q || ativos.has(l.id) || norm(l.nome).includes(q);
     mostra ? marcadores[l.id].addTo(map) : marcadores[l.id].remove();
@@ -331,6 +349,8 @@ lista.addEventListener('click', e => {
 });
 busca.addEventListener('input', render);
 lista.addEventListener('input', e => { const el = e.target.closest('.calc'); if (el) calcular(el); });
+const filtro = document.getElementById('filtro');
+filtro.addEventListener('click', e => { if (e.target.closest('button')) map.closePopup(); });
 limpar.addEventListener('click', () => { busca.value = ''; render(); busca.focus(); });
 render();
 
