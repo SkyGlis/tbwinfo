@@ -1,7 +1,7 @@
 // Dados do mapa de crafts. x/y = coordenadas do jogo (as do vector3 / comando de coords).
 // Clicar no mapa mostra as coordenadas desse ponto.
 
-// Locais (blips). id é usado pelos crafts.
+// Locais (blips). id é usado pelos crafts. Sem x/y = mesa de craft sem sítio fixo no mapa.
 window.LOCAIS = [
   { id: 'craft-geral', nome: 'Craft Geral', x: 1030, y: -1990, icone: '🔑', cor: '#e0a526',
     notas: 'Station OX 15. Postal 174, em Tower Way junto ao El Rancho Blvd, East Los Santos.' },
@@ -13,6 +13,8 @@ window.LOCAIS = [
     notas: 'Crafting Station 12 (OX 12). Praia na ponta norte de Paleto Bay, junto ao postal 3026.' },
   { id: 'processo-minerios', nome: 'Processo de Minérios', x: 2655, y: 2890, icone: '⛏️', cor: '#8a7f73',
     notas: 'Crafting Station 21 (OX 21). Entrada da pedreira Davis Quartz, junto à Senora Freeway (postal 962).' },
+  { id: 'mesa-cozinha', nome: 'Mesa de Cozinha', icone: '🍳', cor: '#c0703a',
+    notas: 'Crafting Station 23 (OX 23). Mesa de craft sem sítio fixo no mapa; precisa de energia ligada.' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -37,6 +39,16 @@ window.CRAFTS = [
   { produto: 'Embalagem de Cocaína', qtd: 1, local: 'processo-cocaina', ingredientes: { 'Cocaína': 5, 'Plástico': 2 }, tempo: '5s' },
   { produto: 'Chapa de Cobre', qtd: 1, local: 'processo-minerios', ingredientes: { 'Cobre': 3 }, tempo: '1s' },
   { produto: 'Chapa de Ferro', qtd: 1, local: 'processo-minerios', ingredientes: { 'Ferro': 3 }, tempo: '1s' },
+
+  { produto: 'Lulas com Batata',     qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Cebola': 1, 'Lulas Enlatadas': 1 }, tempo: '5s' },
+  { produto: 'Caldeirada',           qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Anchova': 1, 'Atum': 1, 'Batata': 3, 'Cebola': 1, 'Cenoura': 1, 'Tomate': 2, 'Truta': 1 }, tempo: '5s' },
+  { produto: 'Carne Assada',         qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Carne Cozinhada': 1 }, tempo: '5s' },
+  { produto: 'Guisado',              qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 3, 'Carne Cozinhada': 1, 'Cebola': 1, 'Cenoura': 1, 'Tomate': 2 }, tempo: '5s' },
+  { produto: 'Salada de Atum',       qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Atum Enlatado': 2, 'Cebola': 1, 'Lata de Feijões': 1, 'Tomate': 1 }, tempo: '5s' },
+  { produto: 'Salada',               qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Cebola': 1, 'Pepino': 1, 'Tomate': 2 }, tempo: '5s' },
+  { produto: 'Salmão Assado',        qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Cenoura': 1, 'Pepino': 1, 'Salmão': 1, 'Tomate': 1 }, tempo: '5s' },
+  { produto: 'Sardinha com Batata',  qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Cebola': 1, 'Sardinha Enlatada': 2, 'Tomate': 1 }, tempo: '5s' },
+  { produto: 'Salsichas com Feijão', qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Lata de Feijões': 2, 'Salsichas Enlatadas': 2 }, tempo: '5s' },
 ];
 
 // Imagem de cada item na lista (emoji). Itens sem imagem aqui mostram a inicial num quadrado.
@@ -47,4 +59,9 @@ window.ICONES = {
   'Madeira': '🪵', 'Carvão': '⚫', 'Pedra': '🪨', 'Sulfur': '🟡',
   'Cobre': '🟠', 'Ferro': '⚙️', 'Chapa de Cobre': '🟧', 'Chapa de Ferro': '⬜',
   'Erva': '🌿', 'Cocaína': '❄️', 'Meta': '💎', 'Embalagem de Cocaína': '📦',
+  'Batata': '🥔', 'Cebola': '🧅', 'Cenoura': '🥕', 'Tomate': '🍅', 'Pepino': '🥒',
+  'Anchova': '🐟', 'Atum': '🐟', 'Truta': '🐠', 'Salmão': '🐟', 'Carne Cozinhada': '🥩',
+  'Lulas Enlatadas': '🦑', 'Atum Enlatado': '🥫', 'Sardinha Enlatada': '🥫', 'Salsichas Enlatadas': '🌭', 'Lata de Feijões': '🫘',
+  'Lulas com Batata': '🦑', 'Caldeirada': '🍲', 'Carne Assada': '🍖', 'Guisado': '🥘', 'Salada de Atum': '🥗',
+  'Salada': '🥗', 'Salmão Assado': '🍣', 'Sardinha com Batata': '🐟', 'Salsichas com Feijão': '🌭',
 };
