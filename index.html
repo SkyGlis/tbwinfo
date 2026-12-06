@@ -53,7 +53,47 @@
   #filtro button span { color: var(--suave); font-size: 18px; line-height: 1; }
   #filtro button:hover span { color: var(--texto); }
 
-  #lista { flex: 1; overflow: auto; padding-bottom: 20px; }
+  #lista, #plano { flex: 1; overflow: auto; padding-bottom: 20px; }
+  #lista[hidden], #plano[hidden] { display: none; }
+
+  /* Separadores: receitas / lista de craft. */
+  .abas { display: flex; margin: 14px -20px -16px; border-top: 1px solid var(--linha); }
+  .abas button {
+    flex: 1; padding: 10px 8px; background: none; border: 0; border-bottom: 2px solid transparent;
+    color: var(--suave); font-weight: 600; cursor: pointer;
+  }
+  .abas button:hover { color: var(--texto); }
+  .abas [aria-selected="true"] { color: var(--texto); border-bottom-color: var(--ocre); }
+  .abas .conta { margin-left: 4px; padding: 0 6px; border-radius: 2px; background: var(--ocre); color: #15140f; font-size: 13px; }
+  .abas .conta:empty { display: none; }
+
+  button.add { padding: 0; margin-left: 12px; background: none; border: 0; color: var(--ocre); cursor: pointer; }
+  button.add:hover { text-decoration: underline; }
+
+  /* Lista de craft. */
+  .pl { padding: 14px 20px 16px; border-bottom: 1px solid var(--linha); }
+  .pl h2 { margin: 0 0 4px; font: 700 22px/1.1 var(--titulo); letter-spacing: .01em; }
+  .pl > p { margin: 0 0 8px; color: var(--suave); }
+  .pl table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .pl th { padding: 0 4px 4px; color: var(--suave); font-weight: 500; font-size: 13px; text-align: right; }
+  .pl th:first-child { text-align: left; }
+  .pl td { padding: 5px 4px; border-top: 1px solid var(--linha); text-align: right; vertical-align: middle; }
+  .pl td:first-child { text-align: left; }
+  .pl td .ico { font-size: 18px; margin-right: 6px; vertical-align: -3px; }
+  .pl td .ico.mono { display: inline-grid; width: 20px; height: 20px; font-size: 13px; vertical-align: -4px; }
+  .pl td small { display: block; color: var(--suave); }
+  .pl td small button.ir { font-size: 13px; }
+  .pl input {
+    width: 70px; padding: 4px 6px; font: inherit; text-align: right; color: var(--texto);
+    background: var(--slot); border: 1px solid var(--linha); border-radius: 3px;
+  }
+  .pl input:focus { outline: none; border-color: var(--ocre); }
+  .pl .tira { width: 26px; height: 26px; padding: 0; background: none; border: 0; color: var(--suave); font-size: 18px; cursor: pointer; }
+  .pl .tira:hover { color: var(--texto); }
+  .pl .falta { color: var(--ocre); font-weight: 600; }
+  .pl .ok { color: #9cc47a; }
+  .pl .acoes { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; color: var(--suave); }
+  .pl .acoes button { padding: 0; background: none; border: 0; color: var(--suave); cursor: pointer; text-decoration: underline; }
   .grupo { margin: 18px 20px 4px; font-weight: 600; color: var(--ocre); }
   .produto { padding: 14px 20px 16px; border-bottom: 1px solid var(--linha); }
   .produto h2 { margin: 0 0 10px; font: 700 22px/1.1 var(--titulo); letter-spacing: .01em; }
@@ -154,8 +194,13 @@
     </div>
     <div id="filtro" hidden></div>
     <p id="nota" hidden></p>
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" id="abaReceitas" aria-selected="true" aria-controls="lista">Receitas</button>
+      <button type="button" role="tab" id="abaPlano" aria-selected="false" aria-controls="plano">Lista de craft<span class="conta" id="contaPlano"></span></button>
+    </div>
   </div>
-  <div id="lista" aria-live="polite"></div>
+  <div id="lista" role="tabpanel" aria-live="polite"></div>
+  <div id="plano" role="tabpanel" hidden></div>
 </aside>
 <div id="map"></div>
 
@@ -245,7 +290,7 @@ const receitaHTML = c => {
     </div>
     <div class="pe">
       ${l ? `<button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button>` : '<span>Estação por descobrir</span>'}
-      ${c.tempo ? `<span>${esc(c.tempo)}</span>` : ''}
+      <span>${c.tempo ? esc(c.tempo) : ''}${ings(c).length ? `<button class="add" data-add="${esc(c.produto)}">${rotuloAdd(c.produto)}</button>` : ''}</span>
     </div>
     ${c.notas ? `<div class="pe">${esc(c.notas)}</div>` : ''}
     ${ings(c).length ? calcHTML(c) : ''}
@@ -253,6 +298,7 @@ const receitaHTML = c => {
 };
 
 // ---------- Calculadora ----------
+const receitaDe = p => CRAFTS.find(c => c.produto === p && ings(c).length);
 const num = n => n.toLocaleString('pt-PT');
 const lista_ = m => `<ul>${[...m].map(([i, v]) => `<li>${num(v)} ${esc(i)}</li>`).join('')}</ul>`;
 const duracao = s => s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}s` : ''}` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
@@ -266,26 +312,29 @@ const calcHTML = c => `<details class="calc" data-i="${CRAFTS.indexOf(c)}">
   <div class="res" data-res="tenho"></div>
 </details>`;
 
-// Tudo o que é preciso para fazer n de um produto, descendo pelas receitas dos materiais.
-// O que sobra de um craft intermédio é reaproveitado antes de fazer mais.
+// Tudo o que é preciso para os pedidos (Map produto -> quantidade), descendo pelas receitas dos materiais.
+// O que já tens e o que sobra de um craft intermédio é gasto antes de fazer mais.
 // ponytail: usa a primeira receita de cada produto; escolher entre receitas quando houver mais que uma.
-function planear(produto, n) {
-  const base = new Map(), passos = new Map(), stock = new Map(), fundo = new Map();
+function planear(pedidos, tenho = {}) {
+  const base = new Map(), passos = new Map(), procura = new Map(), fundo = new Map();
+  const stock = new Map(Object.entries(tenho).filter(([, v]) => v > 0));
   const soma = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
-  (function pedir(p, falta, cadeia) {
+  const pedir = (p, falta, cadeia) => {
+    const r = receitaDe(p);
+    if (r) soma(procura, p, falta);
     const usa = Math.min(stock.get(p) || 0, falta);
     if (usa) { stock.set(p, stock.get(p) - usa); falta -= usa; }
     if (!falta) return;
-    const r = CRAFTS.find(c => c.produto === p && ings(c).length);
     if (!r || cadeia.includes(p)) return soma(base, p, falta);
     const k = Math.ceil(falta / (r.qtd || 1));
     soma(passos, p, k);
     fundo.set(p, Math.max(fundo.get(p) || 0, cadeia.length));
     soma(stock, p, k * (r.qtd || 1) - falta);
     for (const [i, v] of ings(r)) pedir(i, v * k, [...cadeia, p]);
-  })(produto, n, []);
+  };
+  for (const [p, n] of pedidos) if (n > 0) pedir(p, n, []);
   // Ordem de fazer: primeiro o que está mais no fundo da cadeia.
-  return { base, passos: new Map([...passos].sort(([a], [b]) => fundo.get(b) - fundo.get(a))) };
+  return { base, procura, passos: new Map([...passos].sort(([a], [b]) => fundo.get(b) - fundo.get(a))) };
 }
 
 function calcular(el) {
@@ -297,11 +346,11 @@ function calcular(el) {
     const k = Math.ceil(quero / q), sobra = k * q - quero;
     html = `<p><b>${num(k)} ${k === 1 ? 'craft' : 'crafts'}</b> dão ${num(k * q)} ${esc(c.produto)}${sobra ? ` (sobram ${num(sobra)})` : ''}${seg ? `, em ${duracao(k * seg)}` : ''}. Precisas de:</p>
       ${lista_(ings(c).map(([i, v]) => [i, v * k]))}`;
-    const { base, passos } = planear(c.produto, quero);
+    const { base, passos } = planear(new Map([[c.produto, quero]]));
     passos.delete(c.produto);
     if (passos.size) html += `<h4>Do zero</h4><p>Junta:</p>${lista_(base)}
       <p>E faz antes:</p><ul>${[...passos].map(([p, k]) => {
-        const r = CRAFTS.find(x => x.produto === p && ings(x).length);
+        const r = receitaDe(p);
         return `<li>${num(k * (r.qtd || 1))} ${esc(p)} (${num(k)} ${k === 1 ? 'craft' : 'crafts'}${locais[r.local] ? `, ${esc(locais[r.local].nome)}` : ''})</li>`;
       }).join('')}</ul>`;
   }
@@ -359,13 +408,120 @@ function render() {
     if (marcadores[l.id]) mostra ? marcadores[l.id].addTo(map) : marcadores[l.id].remove();
   }
 }
+// ---------- Lista de craft: vários itens, materiais brutos totais e o que falta ----------
+// Fica guardada neste navegador.
+const ler = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+const guardar = () => { try { localStorage.setItem('tbw-plano', JSON.stringify(plano)); localStorage.setItem('tbw-tenho', JSON.stringify(tenho)); } catch {} };
+const plano = ler('tbw-plano'), tenho = ler('tbw-tenho');
+for (const p in plano) if (!receitaDe(p)) delete plano[p];
+const planoEl = document.getElementById('plano');
+const abaReceitas = document.getElementById('abaReceitas'), abaPlano = document.getElementById('abaPlano');
+const contaPlano = document.getElementById('contaPlano');
+let estruturaPlano = '';
+
+function rotuloAdd(p) { return plano[p] ? `✓ ${num(plano[p])} na lista` : '+ Lista'; }
+
+function aba(qual) {
+  const p = qual === 'plano';
+  abaReceitas.setAttribute('aria-selected', !p);
+  abaPlano.setAttribute('aria-selected', p);
+  lista.hidden = p;
+  planoEl.hidden = !p;
+  if (p) renderPlano();
+  else render();
+}
+
+const linha = (p, extra) => `<td>${icone(p)}${esc(p)}${extra || ''}</td>`;
+const campoTenho = p => `<td><input type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${tenho[p] || ''}" data-tem="${esc(p)}" aria-label="Quanto ${esc(p)} já tens"></td>`;
+
+function renderPlano() {
+  const itens = Object.keys(plano);
+  contaPlano.textContent = itens.length || '';
+  if (!itens.length) {
+    estruturaPlano = '';
+    planoEl.innerHTML = '<p class="vazio">A lista está vazia. Carrega em “+ Lista” numa receita para juntar itens e ver os materiais brutos de tudo junto.</p>';
+    return;
+  }
+  // As linhas só mudam quando entram ou saem itens; os números atualizam-se sem perder o cursor.
+  const total = planear(new Map(Object.entries(plano)));
+  const estrutura = JSON.stringify([itens, [...total.base.keys()], [...total.passos.keys()]]);
+  if (estrutura !== estruturaPlano) {
+    estruturaPlano = estrutura;
+    planoEl.innerHTML = `
+      <section class="pl"><h2>O que queres fazer</h2>
+        <table><tbody>${itens.map(p => `<tr>${linha(p)}
+          <td><input type="number" min="0" step="1" inputmode="numeric" value="${plano[p]}" data-pq="${esc(p)}" aria-label="Quantidade de ${esc(p)}"></td>
+          <td><button class="tira" data-tira="${esc(p)}" aria-label="Tirar ${esc(p)} da lista">×</button></td></tr>`).join('')}</tbody></table>
+        <div class="acoes"><span data-v="tempo"></span><button data-limpa>Limpar lista</button></div>
+      </section>
+      <section class="pl"><h2>Materiais brutos</h2><p>Escreve o que já tens para ver o que falta apanhar ou comprar.</p>
+        <table><thead><tr><th>Material</th><th>Precisa</th><th>Tenho</th><th>Falta</th></tr></thead>
+        <tbody>${[...total.base.keys()].map(p => `<tr>${linha(p)}<td data-v="precisa:${esc(p)}"></td>${campoTenho(p)}<td data-v="falta:${esc(p)}"></td></tr>`).join('')}</tbody></table>
+      </section>
+      <section class="pl"><h2>Crafts por ordem</h2><p>Se já tens algum destes feito, escreve quanto e as contas descontam.</p>
+        <table><thead><tr><th>Item</th><th>Precisa</th><th>Tenho</th><th>Fazer</th></tr></thead>
+        <tbody>${[...total.passos.keys()].map(p => {
+          const l = locais[receitaDe(p).local];
+          return `<tr>${linha(p, l ? `<small><button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button></small>` : '')}
+            <td data-v="procura:${esc(p)}"></td>${campoTenho(p)}<td data-v="fazer:${esc(p)}"></td></tr>`;
+        }).join('')}</tbody></table>
+      </section>`;
+  }
+  atualizarPlano(total);
+}
+
+function atualizarPlano(total = planear(new Map(Object.entries(plano)))) {
+  const real = planear(new Map(Object.entries(plano)), tenho);
+  const v = (k, html) => { const el = planoEl.querySelector(`[data-v="${CSS.escape(k)}"]`); if (el) el.innerHTML = html; };
+  for (const [p, n] of total.base) {
+    const falta = real.base.get(p) || 0;
+    v('precisa:' + p, num(n));
+    v('falta:' + p, falta ? `<span class="falta">${num(falta)}</span>` : '<span class="ok">✓</span>');
+  }
+  let seg = 0;
+  for (const [p, n] of total.procura) {
+    const r = receitaDe(p), k = real.passos.get(p) || 0;
+    seg += k * (parseInt(r.tempo) || 0);
+    v('procura:' + p, num(n));
+    v('fazer:' + p, k ? `<span class="falta">${num(k * (r.qtd || 1))}</span><small>${num(k)} ${k === 1 ? 'craft' : 'crafts'}</small>` : '<span class="ok">✓</span>');
+  }
+  v('tempo', seg ? `Tempo de craft: ${duracao(seg)}` : 'Já tens tudo feito.');
+}
+
+function juntar(p) {
+  plano[p] = (plano[p] || 0) + (receitaDe(p).qtd || 1);
+  guardar();
+  contaPlano.textContent = Object.keys(plano).length;
+}
+
+abaReceitas.addEventListener('click', () => aba('receitas'));
+abaPlano.addEventListener('click', () => aba('plano'));
+planoEl.addEventListener('input', e => {
+  const t = e.target, n = Math.max(0, Math.floor(+t.value || 0));
+  if (t.dataset.pq) plano[t.dataset.pq] = n;
+  else if (t.dataset.tem) n ? tenho[t.dataset.tem] = n : delete tenho[t.dataset.tem];
+  else return;
+  guardar();
+  renderPlano();
+});
+planoEl.addEventListener('click', e => {
+  const local = e.target.closest('[data-local]');
+  if (local) return irPara(local.dataset.local);
+  const tira = e.target.closest('[data-tira]');
+  if (tira) { delete plano[tira.dataset.tira]; guardar(); return renderPlano(); }
+  if (e.target.closest('[data-limpa]')) { for (const p in plano) delete plano[p]; guardar(); renderPlano(); }
+});
+contaPlano.textContent = Object.keys(plano).length || '';
+
 lista.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) { juntar(add.dataset.add); add.textContent = rotuloAdd(add.dataset.add); return; }
   const local = e.target.closest('[data-local]');
   if (local) return irPara(local.dataset.local);
   const item = e.target.closest('[data-busca]');
   if (item) { busca.value = item.dataset.busca; render(); lista.scrollTop = 0; }
 });
-busca.addEventListener('input', render);
+busca.addEventListener('input', () => { if (lista.hidden) aba('receitas'); else render(); });
 lista.addEventListener('input', e => { const el = e.target.closest('.calc'); if (el) calcular(el); });
 const filtro = document.getElementById('filtro');
 const nota = document.getElementById('nota');
