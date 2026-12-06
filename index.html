@@ -42,16 +42,34 @@
     background: none; border: 0; color: var(--suave); font-size: 20px; cursor: pointer;
   }
   #limpar[hidden] { display: none; }
-  #filtro { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--suave); }
-  #filtro[hidden] { display: none; }
-  #nota { margin: 6px 0 0; color: var(--suave); font-size: 14px; }
-  #nota[hidden] { display: none; }
-  #filtro button {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; cursor: pointer;
-    background: var(--ocre-fundo); border: 1px solid var(--ocre); border-radius: 3px; font-weight: 600;
+  /* Estações: filtra a lista. Desliza na horizontal quando não cabem. */
+  .chips {
+    display: flex; gap: 6px; margin: 12px -20px 0; padding: 0 20px 2px; overflow-x: auto; scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 28px), transparent);
   }
-  #filtro button span { color: var(--suave); font-size: 18px; line-height: 1; }
-  #filtro button:hover span { color: var(--texto); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    background: var(--fundo); border: 1px solid var(--linha); border-radius: 3px;
+    font-size: 14px; white-space: nowrap; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--suave); }
+  .chip .n { color: var(--suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] { background: var(--ocre-fundo); border-color: var(--ocre); font-weight: 600; }
+  .chip[aria-pressed="true"] .n { color: var(--texto); }
+  .chip.zero { opacity: .45; }
+
+  /* Aviso curto em baixo, ao juntar à lista. */
+  #aviso {
+    position: fixed; left: 50%; bottom: 24px; z-index: 1100; translate: -50% 12px; opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 14px; padding: 10px 14px; max-width: calc(100vw - 24px);
+    background: var(--painel); border: 1px solid var(--ocre); border-radius: 3px; box-shadow: 0 8px 24px #000a;
+    transition: opacity .15s, translate .15s;
+  }
+  #aviso.ver { opacity: 1; translate: -50% 0; pointer-events: auto; }
+  #aviso button { padding: 0; background: none; border: 0; color: var(--ocre); font-weight: 600; cursor: pointer; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { #aviso { transition: none; } }
+  .so-movel { display: none; }
 
   #lista, #plano { flex: 1; overflow: auto; padding-bottom: 20px; }
   #lista[hidden], #plano[hidden] { display: none; }
@@ -177,9 +195,21 @@
   .coords { padding: 4px 10px; border: 1px solid var(--linha); border-radius: 3px; font-variant-numeric: tabular-nums; }
   .coords:empty { display: none; }
 
+  /* Telemóvel: o painel ocupa o ecrã todo e o mapa abre no separador Mapa, com os separadores fixos em baixo. */
   @media (max-width: 760px) {
-    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 50vh minmax(0, 1fr); }
-    aside { border-right: 0; border-bottom: 1px solid var(--linha); }
+    body { display: block; }
+    aside { height: 100dvh; padding-bottom: 50px; border-right: 0; }
+    .topo { padding: 16px 16px 12px; }
+    h1 { font-size: 28px; }
+    .chips { margin: 10px -16px 0; padding: 0 16px 2px; }
+    .produto, .pl { padding-left: 16px; padding-right: 16px; }
+    #map { display: none; }
+    /* !important: o Leaflet põe position: relative inline no contentor. */
+    body.ver-mapa #map { display: block; position: fixed !important; inset: 0 0 50px 0; height: auto; }
+    .abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1050; margin: 0; background: var(--painel); }
+    .abas button { padding: 13px 4px; }
+    .so-movel { display: revert; }
+    #aviso { bottom: 62px; }
   }
 </style>
 </head>
@@ -189,20 +219,22 @@
     <h1>Crafts TBW</h1>
     <p class="resumo" id="resumo"></p>
     <div class="busca">
-      <input id="busca" type="search" placeholder="Procurar item, material ou estação" aria-label="Procurar" autocomplete="off">
+      <input id="busca" type="search" placeholder="Procurar item, material ou estação  ( / )" aria-label="Procurar" autocomplete="off">
       <button id="limpar" type="button" aria-label="Limpar pesquisa" hidden>×</button>
     </div>
-    <div id="filtro" hidden></div>
+    <div class="chips" id="estacoes" role="group" aria-label="Filtrar por estação"></div>
     <p id="nota" hidden></p>
     <div class="abas" role="tablist">
       <button type="button" role="tab" id="abaReceitas" aria-selected="true" aria-controls="lista">Receitas</button>
       <button type="button" role="tab" id="abaPlano" aria-selected="false" aria-controls="plano">Lista de craft<span class="conta" id="contaPlano"></span></button>
+      <button type="button" role="tab" id="abaMapa" aria-selected="false" aria-controls="map" class="so-movel">Mapa</button>
     </div>
   </div>
   <div id="lista" role="tabpanel" aria-live="polite"></div>
   <div id="plano" role="tabpanel" hidden></div>
 </aside>
 <div id="map"></div>
+<div id="aviso" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="dados.js"></script>
@@ -241,10 +273,10 @@ for (const l of LOCAIS.filter(l => l.x != null)) {
     .bindPopup(() => {
       const aqui = CRAFTS.filter(c => c.local === l.id);
       return `<h3>${esc(l.nome)}</h3><p>${l.notas ? `${esc(l.notas)}<br>` : ''}X ${Math.round(l.x)}, Y ${Math.round(l.y)}</p>
+        <p class="so-movel"><button class="ir" data-ver-receitas>Ver receitas desta estação</button></p>
         <ul>${aqui.map(c => `<li><b>${c.qtd ? esc(c.qtd) + ' ' : ''}${esc(c.produto)}</b> <span>com ${textoIngs(c)}</span></li>`).join('') || '<li>Sem crafts registados</li>'}</ul>`;
     }, { maxHeight: 340, minWidth: 260 })
-    .on('popupopen', () => { filtroLocal = l.id; render(); lista.scrollTop = 0; })
-    .on('popupclose', () => { if (filtroLocal === l.id) { filtroLocal = null; render(); } })
+    .on('popupopen', () => selecionar(l.id))
     .addTo(map);
 }
 
@@ -258,9 +290,11 @@ const oficinas = L.layerGroup(OFICINAS.map(o => L.marker([o.y, o.x], { icon: ico
 controlo.addOverlay(oficinas, `<span class="leg" style="background:${corOficina}"></span>Oficinas (${OFICINAS.length})`);
 
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const movel = matchMedia('(max-width: 760px)');
 function irPara(id) {
   const m = marcadores[id];
-  if (!m) { map.closePopup(); filtroLocal = id; render(); lista.scrollTop = 0; return; }
+  if (!m) { map.closePopup(); aba('receitas'); return selecionar(id); }
+  if (movel.matches) aba('mapa');
   m.addTo(map);
   if (calmo) { map.setView(m.getLatLng(), 5); m.openPopup(); return; }
   map.once('moveend', () => m.openPopup());
@@ -385,8 +419,12 @@ function render() {
   const todos = CRAFTS.filter(c => !q || [c.produto, locais[c.local]?.nome, ...Object.keys(c.ingredientes || {})].some(t => norm(t).includes(q)));
   const hits = filtroLocal ? todos.filter(c => c.local === filtroLocal) : todos;
   const sel = locais[filtroLocal];
-  filtro.hidden = !sel;
-  filtro.innerHTML = sel ? `Só de <button type="button" aria-label="Mostrar todas as estações">${esc(sel.icone || '📍')} ${esc(sel.nome)} <span aria-hidden="true">×</span></button>` : '';
+  const conta = id => todos.filter(c => c.local === id).length;
+  const chip = (id, rotulo, n) => `<button type="button" class="chip${n ? '' : ' zero'}" data-chip="${esc(id)}" aria-pressed="${(filtroLocal || '') === id}">${rotulo} <span class="n">${n}</span></button>`;
+  const x = estacoes.scrollLeft;
+  estacoes.innerHTML = chip('', 'Todas', todos.length)
+    + LOCAIS.map(l => chip(l.id, `${esc(l.icone || '📍')} ${esc(l.nome)}`, conta(l.id))).join('');
+  estacoes.scrollLeft = x;
   nota.hidden = !(sel && !marcadores[sel.id] && sel.notas);
   nota.textContent = sel?.notas || '';
 
@@ -395,11 +433,12 @@ function render() {
   const usam = hits.filter(c => !fazer.includes(c));
   lista.innerHTML = !hits.length
     ? `<p class="vazio">${!CRAFTS.length ? 'Ainda não há receitas. Envia prints das estações ao Claude para as adicionar.'
-        : sel ? `${esc(sel.nome)} não tem nada com “${esc(bruto)}”. Tira o filtro da estação para procurar em todas.`
+        : sel ? `${esc(sel.nome)} não tem nada com “${esc(bruto)}”. Escolhe “Todas” para procurar em todas as estações.`
         : `Nada encontrado para “${esc(bruto)}”. Experimenta outro nome ou parte dele.`}</p>`
     : (fazer.length && usam.length ? `<p class="grupo">Como fazer</p>` : '') + blocos(fazer)
       + (usam.length ? `<p class="grupo">Usam ${esc(bruto)} como material</p>` + blocos(usam) : '');
   lista.querySelectorAll('.calc').forEach(calcular);
+  estado();
 
   // Com pesquisa ativa, o mapa só mostra as estações com resultados.
   const ativos = new Set(todos.map(c => c.local));
@@ -415,20 +454,56 @@ const guardar = () => { try { localStorage.setItem('tbw-plano', JSON.stringify(p
 const plano = ler('tbw-plano'), tenho = ler('tbw-tenho');
 for (const p in plano) if (!receitaDe(p)) delete plano[p];
 const planoEl = document.getElementById('plano');
-const abaReceitas = document.getElementById('abaReceitas'), abaPlano = document.getElementById('abaPlano');
+const abaReceitas = document.getElementById('abaReceitas'), abaPlano = document.getElementById('abaPlano'), abaMapa = document.getElementById('abaMapa');
+const aviso = document.getElementById('aviso');
 const contaPlano = document.getElementById('contaPlano');
 let estruturaPlano = '';
 
 function rotuloAdd(p) { return plano[p] ? `✓ ${num(plano[p])} na lista` : '+ Lista'; }
 
+let abaAtual = 'receitas', mapaVisto = !movel.matches;
 function aba(qual) {
-  const p = qual === 'plano';
-  abaReceitas.setAttribute('aria-selected', !p);
-  abaPlano.setAttribute('aria-selected', p);
-  lista.hidden = p;
-  planoEl.hidden = !p;
-  if (p) renderPlano();
-  else render();
+  if (qual === 'mapa' && !movel.matches) qual = 'receitas';
+  abaAtual = qual;
+  abaReceitas.setAttribute('aria-selected', qual === 'receitas');
+  abaPlano.setAttribute('aria-selected', qual === 'plano');
+  abaMapa.setAttribute('aria-selected', qual === 'mapa');
+  document.body.classList.toggle('ver-mapa', qual === 'mapa');
+  if (qual === 'mapa') {
+    map.invalidateSize();
+    // O mapa começou escondido no telemóvel: enquadra-o da primeira vez que aparece.
+    if (!mapaVisto) { mapaVisto = true; map.fitBounds([[-4000, -3800], [8000, 4500]]); }
+    return estado();
+  }
+  lista.hidden = qual === 'plano';
+  planoEl.hidden = qual !== 'plano';
+  if (qual === 'plano') { renderPlano(); estado(); } else render();
+}
+
+// Estação escolhida nas fichas ou no mapa: a lista só mostra as receitas dela.
+function selecionar(id) {
+  filtroLocal = locais[id] ? id : null;
+  render();
+  lista.scrollTop = 0;
+  estacoes.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+// Pesquisa, estação e separador ficam no endereço, para partilhar ou voltar ao mesmo sítio.
+function estado() {
+  const h = new URLSearchParams();
+  if (busca.value.trim()) h.set('q', busca.value.trim());
+  if (filtroLocal) h.set('local', filtroLocal);
+  if (abaAtual !== 'receitas') h.set('aba', abaAtual);
+  const txt = String(h);
+  history.replaceState(null, '', txt ? '#' + txt : location.pathname + location.search);
+}
+
+let avisoT;
+function avisar(html) {
+  aviso.innerHTML = html;
+  aviso.classList.add('ver');
+  clearTimeout(avisoT);
+  avisoT = setTimeout(() => aviso.classList.remove('ver'), 3500);
 }
 
 const linha = (p, extra) => `<td>${icone(p)}${esc(p)}${extra || ''}</td>`;
@@ -496,6 +571,10 @@ function juntar(p) {
 
 abaReceitas.addEventListener('click', () => aba('receitas'));
 abaPlano.addEventListener('click', () => aba('plano'));
+abaMapa.addEventListener('click', () => aba('mapa'));
+movel.addEventListener('change', () => { if (abaAtual === 'mapa') aba('receitas'); else map.invalidateSize(); });
+aviso.addEventListener('click', e => { if (e.target.closest('[data-ver-plano]')) { aviso.classList.remove('ver'); aba('plano'); } });
+map.getContainer().addEventListener('click', e => { if (e.target.closest('[data-ver-receitas]')) aba('receitas'); });
 planoEl.addEventListener('input', e => {
   const t = e.target, n = Math.max(0, Math.floor(+t.value || 0));
   if (t.dataset.pq) plano[t.dataset.pq] = n;
@@ -515,7 +594,13 @@ contaPlano.textContent = Object.keys(plano).length || '';
 
 lista.addEventListener('click', e => {
   const add = e.target.closest('[data-add]');
-  if (add) { juntar(add.dataset.add); add.textContent = rotuloAdd(add.dataset.add); return; }
+  if (add) {
+    const p = add.dataset.add;
+    juntar(p);
+    add.textContent = rotuloAdd(p);
+    avisar(`<span>${icone(p)} ${esc(p)}: ${num(plano[p])} na lista</span><button data-ver-plano>Ver lista</button>`);
+    return;
+  }
   const local = e.target.closest('[data-local]');
   if (local) return irPara(local.dataset.local);
   const item = e.target.closest('[data-busca]');
@@ -523,19 +608,46 @@ lista.addEventListener('click', e => {
 });
 busca.addEventListener('input', () => { if (lista.hidden) aba('receitas'); else render(); });
 lista.addEventListener('input', e => { const el = e.target.closest('.calc'); if (el) calcular(el); });
-const filtro = document.getElementById('filtro');
+const estacoes = document.getElementById('estacoes');
 const nota = document.getElementById('nota');
-filtro.addEventListener('click', e => { if (e.target.closest('button')) { map.closePopup(); filtroLocal = null; render(); } });
+estacoes.addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]');
+  if (!b) return;
+  const id = b.dataset.chip === filtroLocal ? '' : b.dataset.chip;
+  map.closePopup();
+  selecionar(id);
+  // No computador, mostra também onde fica (sem abrir o popup).
+  if (marcadores[id] && !movel.matches) map.flyTo(marcadores[id].getLatLng(), Math.max(map.getZoom(), 3.5), { animate: !calmo });
+});
+// A roda do rato desliza as estações na horizontal.
+estacoes.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || estacoes.scrollWidth <= estacoes.clientWidth) return;
+  estacoes.scrollLeft += e.deltaY;
+  e.preventDefault();
+}, { passive: false });
 limpar.addEventListener('click', () => { busca.value = ''; render(); busca.focus(); });
-render();
+busca.addEventListener('keydown', e => { if (e.key === 'Escape' && busca.value) { e.preventDefault(); busca.value = ''; render(); } });
+// "/" vai para a pesquisa.
+addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  e.preventDefault();
+  if (abaAtual !== 'receitas') aba('receitas');
+  busca.focus();
+});
 
-// Coordenadas sob o cursor e no clique, para registar novas estações.
+// Começa onde o endereço diz (link partilhado ou recarregar a página).
+const inicio = new URLSearchParams(location.hash.slice(1));
+busca.value = inicio.get('q') || '';
+filtroLocal = locais[inicio.get('local')] ? inicio.get('local') : null;
+aba(inicio.get('aba') || 'receitas');
+
+// Coordenadas sob o cursor e no botão direito (toque longo no telemóvel), para registar novas estações.
 const info = L.control({ position: 'bottomleft' });
 info.onAdd = () => L.DomUtil.create('div', 'coords');
 info.addTo(map);
 const fmt = ll => `X ${Math.round(ll.lng)}, Y ${Math.round(ll.lat)}`;
 map.on('mousemove', e => { info.getContainer().textContent = fmt(e.latlng); });
-map.on('click', e => L.popup().setLatLng(e.latlng).setContent(fmt(e.latlng)).openOn(map));
+map.on('contextmenu', e => L.popup().setLatLng(e.latlng).setContent(fmt(e.latlng)).openOn(map));
 </script>
 </body>
 </html>
