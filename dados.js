@@ -17,6 +17,8 @@ window.LOCAIS = [
     notas: 'Crafting Station 23 (OX 23). Mesa de craft sem sítio fixo no mapa; precisa de energia ligada.' },
   { id: 'craft-pecas', nome: 'Craft de Peças', x: 60, y: 3705, icone: '🔧', cor: '#7a6fb0',
     notas: 'No palco de Stab City (parque de roulottes junto ao Alamo Sea).' },
+  { id: 'craft-armas', nome: 'Craft de Armas', x: 2790, y: -740, icone: '🔫', cor: '#b03a3a',
+    notas: 'Costa de Palomino Highlands, na zona da Gruta (estrada de terra em S junto ao mar). Receitas ainda por adicionar.' },
   { id: 'mesa-blueprints', nome: 'Mesa de Blueprints', icone: '📘', cor: '#3b6fb0',
     notas: 'Mesa de craft sem sítio fixo no mapa. Faz Folha de papel e as Blueprints das armas.' },
   { id: 'mesa-acessorios', nome: 'Acessórios de Armas', x: 85, y: 3725, icone: '🎯', cor: '#a04a5a',
