@@ -17,14 +17,10 @@ window.LOCAIS = [
     notas: 'Crafting Station 23 (OX 23). Mesa de craft sem sítio fixo no mapa; precisa de energia ligada.' },
   { id: 'serracao', nome: 'Serração', x: -530, y: 5320, icone: '🪚', cor: '#8a5a2b',
     notas: 'Crafting Station 22 (OX 22). Lumber Yard de Paleto Forest, junto ao postal 3002.' },
-  { id: 'craft-pecas', nome: 'Craft de Peças', x: 60, y: 3705, icone: '🔧', cor: '#7a6fb0',
-    notas: 'No palco de Stab City (parque de roulottes junto ao Alamo Sea).' },
   { id: 'craft-armas', nome: 'Craft de Armas', x: 2790, y: -740, icone: '🔫', cor: '#b03a3a',
-    notas: 'Costa de Palomino Highlands, na zona da Gruta (estrada de terra em S junto ao mar). Faz as armas.' },
-  { id: 'mesa-blueprints', nome: 'Mesa de Blueprints', icone: '📘', cor: '#3b6fb0',
-    notas: 'Mesa de craft sem sítio fixo no mapa. Faz Folha de papel e as Blueprints das armas.' },
+    notas: 'Costa de Palomino Highlands, na zona da Gruta (estrada de terra em S junto ao mar). Faz as armas, as peças (Mola, Gatilho, Cano, Corpo de arma), a Folha de papel e as Blueprints.' },
   { id: 'mesa-acessorios', nome: 'Acessórios de Armas', x: 85, y: 3725, icone: '🎯', cor: '#a04a5a',
-    notas: 'Em Stab City, perto do Craft de Peças. Receitas tiradas de uma tabela da comunidade (sem tempos).' },
+    notas: 'Em Stab City. Receitas tiradas de uma tabela da comunidade (sem tempos).' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -60,16 +56,16 @@ window.CRAFTS = [
   { produto: 'Sardinha com Batata',  qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Cebola': 1, 'Sardinha Enlatada': 2, 'Tomate': 1 }, tempo: '5s' },
   { produto: 'Salsichas com Feijão', qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Lata de Feijões': 2, 'Salsichas Enlatadas': 2 }, tempo: '5s' },
 
-  { produto: 'Mola',          qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
-  { produto: 'Corpo de arma', qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 6, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
-  { produto: 'Cano',          qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 6 }, tempo: '5.5s' },
-  { produto: 'Gatilho',       qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
+  { produto: 'Mola',          qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
+  { produto: 'Corpo de arma', qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 6, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
+  { produto: 'Cano',          qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 6 }, tempo: '5.5s' },
+  { produto: 'Gatilho',       qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
 
   { produto: 'Tabua', qtd: 1, local: 'serracao', ingredientes: { 'Madeira': 7 }, tempo: '2s' },
-  { produto: 'Folha de papel', qtd: 1, local: 'mesa-blueprints', ingredientes: { 'Tabua': 3 }, tempo: '2.5s' },
+  { produto: 'Folha de papel', qtd: 1, local: 'craft-armas', ingredientes: { 'Tabua': 3 }, tempo: '2.5s' },
 ];
 
-// Blueprints: todas na mesma mesa, só Folha de papel, 30s.
+// Blueprints: todas no Craft de Armas, só Folha de papel, 30s.
 // Acessórios: Chapa de Ferro, Chapa de Cobre, Scrap Metal por unidade.
 for (const [nome, [fe, cu, scrap]] of Object.entries({
   'Mira': [4, 4, 15], 'Silenciador Tático': [4, 4, 15], 'Silenciador': [3, 3, 10],
@@ -96,7 +92,7 @@ for (const [arma, folhas] of Object.entries({
   'Bullpup': 30, 'Compact Rifle': 30, 'Deagle': 20, 'Double Action Revolver': 50, 'Gusenberg': 30,
   'Heavy Rifle': 40, 'Micro Smg': 40, 'Military Rifle': 40, 'Mini SMG': 20, 'PDW': 30,
   'Pistola': 10, 'Pump Shotgun': 50, 'Revolver': 50, 'Special Carbine': 50, 'Tatical Rifle': 40, 'Tec-9': 20,
-})) CRAFTS.push({ produto: `Blueprint ${arma}`, qtd: 1, local: 'mesa-blueprints', ingredientes: { 'Folha de papel': folhas }, tempo: '30s' });
+})) CRAFTS.push({ produto: `Blueprint ${arma}`, qtd: 1, local: 'craft-armas', ingredientes: { 'Folha de papel': folhas }, tempo: '30s' });
 
 // Imagem de cada item na lista (emoji). Itens sem imagem aqui mostram a inicial num quadrado.
 window.ICONES = {
