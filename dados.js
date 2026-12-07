@@ -15,6 +15,8 @@ window.LOCAIS = [
     notas: 'Crafting Station 21 (OX 21). Entrada da pedreira Davis Quartz, junto à Senora Freeway (postal 962).' },
   { id: 'mesa-cozinha', nome: 'Mesa de Cozinha', icone: '🍳', cor: '#c0703a',
     notas: 'Crafting Station 23 (OX 23). Mesa de craft sem sítio fixo no mapa; precisa de energia ligada.' },
+  { id: 'serracao', nome: 'Serração', x: -530, y: 5320, icone: '🪚', cor: '#8a5a2b',
+    notas: 'Crafting Station 22 (OX 22). Lumber Yard de Paleto Forest, junto ao postal 3002.' },
   { id: 'craft-pecas', nome: 'Craft de Peças', x: 60, y: 3705, icone: '🔧', cor: '#7a6fb0',
     notas: 'No palco de Stab City (parque de roulottes junto ao Alamo Sea).' },
   { id: 'craft-armas', nome: 'Craft de Armas', x: 2790, y: -740, icone: '🔫', cor: '#b03a3a',
@@ -63,6 +65,7 @@ window.CRAFTS = [
   { produto: 'Cano',          qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 6 }, tempo: '5.5s' },
   { produto: 'Gatilho',       qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
 
+  { produto: 'Tabua', qtd: 1, local: 'serracao', ingredientes: { 'Madeira': 7 }, tempo: '2s' },
   { produto: 'Folha de papel', qtd: 1, local: 'mesa-blueprints', ingredientes: { 'Tabua': 3 }, tempo: '2.5s' },
 ];
 
@@ -109,7 +112,7 @@ window.ICONES = {
   'Lulas com Batata': '🦑', 'Caldeirada': '🍲', 'Carne Assada': '🍖', 'Guisado': '🥘', 'Salada de Atum': '🥗',
   'Salada': '🥗', 'Salmão Assado': '🍣', 'Sardinha com Batata': '🐟', 'Salsichas com Feijão': '🌭',
   'Mola': '🌀', 'Corpo de arma': '🔫', 'Cano': '🔩', 'Gatilho': '☝️',
-  'Tabua': '🪵', 'Folha de papel': '📄',
+  'Tabua': '📏', 'Folha de papel': '📄',
   'Mira': '🎯', 'Silenciador Tático': '🔇', 'Silenciador': '🔇', 'Carregador Pistola': '🔋', 'Carregador SMG': '🔋',
   'Carregador Rifle': '🔋', 'Carregador MG Clip': '🔋', 'Extended Shotgun Clip': '🔋', 'Drum (Carregador Tambor)': '🥁',
   'Grip': '✊', 'Lanterna Tática': '🔦', 'Lanterna Peito': '🔦', 'Colete': '🦺', 'Couro': '🟫', 'Tecido': '🧵',
