@@ -19,6 +19,8 @@ window.LOCAIS = [
     notas: 'No palco de Stab City (parque de roulottes junto ao Alamo Sea).' },
   { id: 'mesa-blueprints', nome: 'Mesa de Blueprints', icone: '📘', cor: '#3b6fb0',
     notas: 'Mesa de craft sem sítio fixo no mapa. Faz Folha de papel e as Blueprints das armas.' },
+  { id: 'mesa-acessorios', nome: 'Acessórios de Armas', icone: '🎯', cor: '#a04a5a',
+    notas: 'Ainda sem sítio confirmado. Receitas tiradas de uma tabela da comunidade (sem tempos).' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -63,6 +65,15 @@ window.CRAFTS = [
 ];
 
 // Blueprints: todas na mesma mesa, só Folha de papel, 30s.
+// Acessórios: Chapa de Ferro, Chapa de Cobre, Scrap Metal por unidade.
+for (const [nome, [fe, cu, scrap]] of Object.entries({
+  'Mira': [4, 4, 15], 'Silenciador Tático': [4, 4, 15], 'Silenciador': [3, 3, 10],
+  'Carregador Pistola': [3, 3, 10], 'Carregador SMG': [3, 3, 10], 'Carregador Rifle': [3, 3, 12],
+  'Carregador MG Clip': [3, 3, 16], 'Extended Shotgun Clip': [3, 3, 15], 'Drum (Carregador Tambor)': [3, 3, 12],
+  'Grip': [3, 3, 10], 'Lanterna Tática': [3, 3, 12], 'Lanterna Peito': [3, 3, 20],
+})) CRAFTS.push({ produto: nome, qtd: 1, local: 'mesa-acessorios', ingredientes: { 'Chapa de Cobre': cu, 'Scrap Metal': scrap, 'Chapa de Ferro': fe } });
+CRAFTS.push({ produto: 'Colete', qtd: 1, local: 'mesa-acessorios', ingredientes: { 'Chapa de Cobre': 20, 'Chapa de Ferro': 20, 'Couro': 20, 'Tecido': 40 } });
+
 for (const [arma, folhas] of Object.entries({
   'Advanced Rifle': 40, 'AK-47': 40, 'Ap Pistol': 20, 'Assault Shotgun': 70, 'Assault SMG': 30,
   'Bullpup': 30, 'Compact Rifle': 30, 'Deagle': 20, 'Double Action Revolver': 50, 'Gusenberg': 30,
@@ -85,5 +96,8 @@ window.ICONES = {
   'Salada': '🥗', 'Salmão Assado': '🍣', 'Sardinha com Batata': '🐟', 'Salsichas com Feijão': '🌭',
   'Mola': '🌀', 'Corpo de arma': '🔫', 'Cano': '🔩', 'Gatilho': '☝️',
   'Tabua': '🪵', 'Folha de papel': '📄',
+  'Mira': '🎯', 'Silenciador Tático': '🔇', 'Silenciador': '🔇', 'Carregador Pistola': '🔋', 'Carregador SMG': '🔋',
+  'Carregador Rifle': '🔋', 'Carregador MG Clip': '🔋', 'Extended Shotgun Clip': '🔋', 'Drum (Carregador Tambor)': '🥁',
+  'Grip': '✊', 'Lanterna Tática': '🔦', 'Lanterna Peito': '🔦', 'Colete': '🦺', 'Couro': '🟫', 'Tecido': '🧵',
 };
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) ICONES[c.produto] = '📘';
