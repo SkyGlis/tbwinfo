@@ -38,8 +38,8 @@ window.CRAFTS = [
   { produto: 'Lockpick',    qtd: 1,  local: 'craft-geral', ingredientes: { 'Scrap Metal': 60 }, tempo: '10s' },
   { produto: 'Shells',      qtd: 10, local: 'craft-geral', ingredientes: { 'Carvão': 1, 'Ferro': 2 }, tempo: '4s' },
   { produto: 'Sulfur',      qtd: 2,  local: 'craft-geral', ingredientes: { 'Carvão': 1, 'Pedra': 1 }, tempo: '3s' },
-  { produto: 'Crossbow',    qtd: 1,  local: 'craft-armas', ingredientes: { 'Cobre': 75, 'Ferro': 150 }, tempo: '10s' },
-  { produto: 'SNS Pistol',  qtd: 1,  local: 'craft-armas', ingredientes: { 'Cobre': 400, 'Ferro': 600 }, tempo: '60s' },
+  { produto: 'Crossbow',    qtd: 1,  local: 'craft-geral', ingredientes: { 'Cobre': 75, 'Ferro': 150 }, tempo: '10s' },
+  { produto: 'SNS Pistol',  qtd: 1,  local: 'craft-geral', ingredientes: { 'Cobre': 400, 'Ferro': 600 }, tempo: '60s' },
 
   { produto: 'Erva',    local: 'apanha-erva-coca', ingredientes: {} },
   { produto: 'Cocaína', local: 'apanha-erva-coca', ingredientes: {} },
@@ -76,6 +76,18 @@ for (const [nome, [fe, cu, scrap]] of Object.entries({
 })) CRAFTS.push({ produto: nome, qtd: 1, local: 'mesa-acessorios', ingredientes: { 'Chapa de Cobre': cu, 'Scrap Metal': scrap, 'Chapa de Ferro': fe } });
 CRAFTS.push({ produto: 'Colete', qtd: 1, local: 'mesa-acessorios', ingredientes: { 'Chapa de Cobre': 20, 'Chapa de Ferro': 20, 'Couro': 20, 'Tecido': 40 } });
 
+// Armas: N de cada peça (Mola, Gatilho, Cano, Corpo de arma) + 1 Blueprint, 60s.
+for (const [arma, [n, bp]] of Object.entries({
+  'Advanced Rifle': [20, 'Advanced Rifle'], 'AK-47': [18, 'AK-47'], 'AP Pistol': [10, 'Ap Pistol'],
+  'Assault Shotgun': [24, 'Assault Shotgun'], 'Assault SMG': [12, 'Assault SMG'], 'Bullpup Rifle': [20, 'Bullpup'],
+  'Combat PDW': [14, 'PDW'], 'Compact Rifle': [12, 'Compact Rifle'], 'Deagle': [8, 'Deagle'],
+  'Double Action Revolver': [16, 'Double Action Revolver'], 'Gusenberg': [12, 'Gusenberg'], 'Heavy Rifle': [18, 'Heavy Rifle'],
+  'Machine Pistol': [10, 'Tec-9'], 'Micro SMG': [8, 'Micro Smg'], 'Military Rifle': [18, 'Military Rifle'],
+  'Mini SMG': [10, 'Mini SMG'], 'Pistola': [4, 'Pistola'], 'Pump Shotgun': [22, 'Pump Shotgun'],
+  'Revolver': [18, 'Revolver'], 'SMG': [10, 'SMG'], 'Special Carbine': [20, 'Special Carbine'], 'Tactical Rifle': [18, 'Tatical Rifle'],
+})) CRAFTS.push({ produto: arma, qtd: 1, local: 'craft-armas', tempo: '60s',
+  ingredientes: { 'Mola': n, 'Gatilho': n, 'Cano': n, 'Corpo de arma': n, [`Blueprint ${bp}`]: 1 } });
+
 for (const [arma, folhas] of Object.entries({
   'Advanced Rifle': 40, 'AK-47': 40, 'Ap Pistol': 20, 'Assault Shotgun': 70, 'Assault SMG': 30,
   'Bullpup': 30, 'Compact Rifle': 30, 'Deagle': 20, 'Double Action Revolver': 50, 'Gusenberg': 30,
@@ -103,3 +115,4 @@ window.ICONES = {
   'Grip': '✊', 'Lanterna Tática': '🔦', 'Lanterna Peito': '🔦', 'Colete': '🦺', 'Couro': '🟫', 'Tecido': '🧵',
 };
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) ICONES[c.produto] = '📘';
+for (const c of CRAFTS) if (c.local === 'craft-armas') ICONES[c.produto] ??= '🔫';
