@@ -311,7 +311,7 @@ const receitaHTML = c => {
 // ---------- Contas ----------
 const receitaDe = p => CRAFTS.find(c => c.produto === p && ings(c).length);
 const num = n => n.toLocaleString('pt-PT');
-const duracao = s => s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}s` : ''}` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+const duracao = t => { const s = Math.round(t); return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}s` : ''}` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`; };
 
 
 // Tudo o que é preciso para os pedidos (Map produto -> quantidade), descendo pelas receitas dos materiais.
@@ -499,7 +499,7 @@ function atualizarPlano(total = planear(pedidos())) {
   let seg = 0;
   for (const [p, k] of total.passos) {
     const r = receitaDe(p);
-    seg += k * (parseInt(r.tempo) || 0);
+    seg += k * (parseFloat(r.tempo) || 0);
     v('fazer:' + p, num(k * (r.qtd || 1)));
     v('crafts:' + p, plural(k, 'craft', 'crafts'));
   }

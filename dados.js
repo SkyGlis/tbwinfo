@@ -15,6 +15,8 @@ window.LOCAIS = [
     notas: 'Crafting Station 21 (OX 21). Entrada da pedreira Davis Quartz, junto à Senora Freeway (postal 962).' },
   { id: 'mesa-cozinha', nome: 'Mesa de Cozinha', icone: '🍳', cor: '#c0703a',
     notas: 'Crafting Station 23 (OX 23). Mesa de craft sem sítio fixo no mapa; precisa de energia ligada.' },
+  { id: 'craft-pecas', nome: 'Craft de Peças', x: 60, y: 3705, icone: '🔧', cor: '#7a6fb0',
+    notas: 'No palco de Stab City (parque de roulottes junto ao Alamo Sea).' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -49,6 +51,11 @@ window.CRAFTS = [
   { produto: 'Salmão Assado',        qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Cenoura': 1, 'Pepino': 1, 'Salmão': 1, 'Tomate': 1 }, tempo: '5s' },
   { produto: 'Sardinha com Batata',  qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Batata': 2, 'Cebola': 1, 'Sardinha Enlatada': 2, 'Tomate': 1 }, tempo: '5s' },
   { produto: 'Salsichas com Feijão', qtd: 1, local: 'mesa-cozinha', ingredientes: { 'Lata de Feijões': 2, 'Salsichas Enlatadas': 2 }, tempo: '5s' },
+
+  { produto: 'Mola',          qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
+  { produto: 'Corpo de arma', qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 6, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
+  { produto: 'Cano',          qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 6 }, tempo: '5.5s' },
+  { produto: 'Gatilho',       qtd: 1, local: 'craft-pecas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
 ];
 
 // Imagem de cada item na lista (emoji). Itens sem imagem aqui mostram a inicial num quadrado.
@@ -64,4 +71,5 @@ window.ICONES = {
   'Lulas Enlatadas': '🦑', 'Atum Enlatado': '🥫', 'Sardinha Enlatada': '🥫', 'Salsichas Enlatadas': '🌭', 'Lata de Feijões': '🫘',
   'Lulas com Batata': '🦑', 'Caldeirada': '🍲', 'Carne Assada': '🍖', 'Guisado': '🥘', 'Salada de Atum': '🥗',
   'Salada': '🥗', 'Salmão Assado': '🍣', 'Sardinha com Batata': '🐟', 'Salsichas com Feijão': '🌭',
+  'Mola': '🌀', 'Corpo de arma': '🔫', 'Cano': '🔩', 'Gatilho': '☝️',
 };
