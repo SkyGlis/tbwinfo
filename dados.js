@@ -19,8 +19,8 @@ window.LOCAIS = [
     notas: 'No palco de Stab City (parque de roulottes junto ao Alamo Sea).' },
   { id: 'mesa-blueprints', nome: 'Mesa de Blueprints', icone: '📘', cor: '#3b6fb0',
     notas: 'Mesa de craft sem sítio fixo no mapa. Faz Folha de papel e as Blueprints das armas.' },
-  { id: 'mesa-acessorios', nome: 'Acessórios de Armas', icone: '🎯', cor: '#a04a5a',
-    notas: 'Ainda sem sítio confirmado. Receitas tiradas de uma tabela da comunidade (sem tempos).' },
+  { id: 'mesa-acessorios', nome: 'Acessórios de Armas', x: 85, y: 3725, icone: '🎯', cor: '#a04a5a',
+    notas: 'Em Stab City, perto do Craft de Peças. Receitas tiradas de uma tabela da comunidade (sem tempos).' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
