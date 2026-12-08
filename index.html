@@ -134,7 +134,6 @@
   }
   .blip.peq { width: 26px; height: 26px; font-size: 14px; border-width: 1.5px; }
   .leg { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 2px; border: 1.5px solid #fff; border-radius: 50%; vertical-align: -1px; }
-  .rotulo { color: #fff; font: 700 1.15rem var(--titulo); text-align: center; letter-spacing: .04em; text-shadow: 0 1px 4px #000, 0 0 6px #000; }
   .leaflet-container { font: inherit; }
   .leaflet-bar a, .leaflet-control-layers, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip {
     background: var(--painel); color: var(--texto); border-color: var(--linha);
@@ -267,15 +266,16 @@ const pontos = L.layerGroup((window.PONTOS || []).map(p => L.marker([p.y, p.x], 
   .bindPopup(`<h3>${esc(p.nome)}</h3><p>${esc(p.notas || '')}</p>`))).addTo(map);
 if (window.PONTOS?.length) controlo.addOverlay(pontos, `<span class="leg" style="background:#7b4fa3"></span>Vendas (${PONTOS.length})`);
 
-// Cayo Perico: os tiles não têm a ilha; vai uma silhueta na posição aproximada.
-const cayo = [[-5880, 3860], [-4400, 5880]];
-L.imageOverlay('cayo.png', cayo, { opacity: .9 }).addTo(map);
-L.marker([-5140, 4870], { interactive: false, keyboard: false,
-  icon: L.divIcon({ className: '', html: '<div class="rotulo">Cayo Perico</div>', iconSize: [140, 22], iconAnchor: [70, 11] }) }).addTo(map);
+// Cayo Perico: os tiles do mapa principal não chegam lá. Imagens à parte, nas coordenadas do jogo
+// (X 3700 a 5700, Y -4150 a -6150), tiradas de github.com/dongdongbonkbonk/Cayo-Perico-Map.
+const cayo = [[-6150, 3700], [-4150, 5700]];
+const ilha = { 'Satélite': L.imageOverlay('cayo-satelite.webp', cayo), 'Estradas': L.imageOverlay('cayo-estradas.webp', cayo) };
+ilha['Satélite'].addTo(map);
+map.on('baselayerchange', e => { for (const k in ilha) k === e.name ? ilha[k].addTo(map) : ilha[k].remove(); });
 const BotaoCayo = L.Control.extend({ options: { position: 'bottomleft' }, onAdd() {
   const b = L.DomUtil.create('button', 'btn');
   b.type = 'button'; b.textContent = '🏝️ Cayo Perico';
-  b.onclick = () => map.flyToBounds(cayo, { padding: [30, 30], animate: !calmo });
+  b.onclick = () => map.flyToBounds(cayo, { padding: [20, 20], animate: !calmo });
   L.DomEvent.disableClickPropagation(b);
   return b;
 } });
