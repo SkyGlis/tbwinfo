@@ -125,6 +125,23 @@
   .pl ol li:first-child { border-top: 0; }
   .pl ol li small { display: block; color: var(--suave); font-size: .9rem; }
   .pl .dica { margin: 10px 0 0; color: var(--suave); font-size: .95rem; }
+  #juntar {
+    width: 100%; padding: 14px 16px; font: inherit; color: var(--texto);
+    background: var(--painel); border: 1px solid var(--linha); border-radius: 6px;
+  }
+  #juntar:focus { outline: none; border-color: var(--ocre); }
+  .pl .qt { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .pl .qt input { width: 64px; text-align: center; }
+  .pl .qt button {
+    width: 36px; height: 36px; padding: 0; background: var(--painel); border: 1px solid var(--linha);
+    border-radius: 6px; font-size: 1.2rem; cursor: pointer;
+  }
+  .pl .qt button:hover { border-color: var(--suave); }
+  .pl .max { width: 100%; margin-top: 12px; }
+  .pl .aviso { margin: 8px 0 0; text-align: center; color: var(--ocre); font-weight: 700; }
+  .pl details summary { cursor: pointer; font: 700 1.6rem/1.1 var(--titulo); }
+  .pl details summary small { font: 400 1rem 'Roboto Condensed', sans-serif; color: var(--suave); }
+  .pl details ol { margin-top: 8px; }
 
   /* Mapa. */
   #map { height: calc(100dvh - 210px); min-height: 380px; border: 1px solid var(--linha); border-radius: 6px; background: #143c6a; }
@@ -193,6 +210,8 @@
   <section id="pgPlano" hidden>
     <h1>Calculadora</h1>
     <p class="sub">Escolhe o que queres fazer e vê os materiais.</p>
+    <input id="juntar" type="search" list="itensCalc" placeholder="🔍 Juntar item…" aria-label="Juntar item à calculadora" autocomplete="off">
+    <datalist id="itensCalc"></datalist>
     <div id="plano"></div>
   </section>
   <section id="pgMapa" hidden>
@@ -330,7 +349,8 @@ const duracao = t => { const s = Math.round(t); return s < 60 ? `${s}s` : s < 36
 // Tudo o que é preciso para os pedidos (Map produto -> quantidade), descendo pelas receitas dos materiais.
 // O que já tens e o que sobra de um craft intermédio é gasto antes de fazer mais.
 // ponytail: usa a primeira receita de cada produto; escolher entre receitas quando houver mais que uma.
-function planear(pedidos, tenho = {}) {
+// cru: itens que não se fazem; o que faltar deles vai para a base (o MAX usa-o para o que escreveste em Tens).
+function planear(pedidos, tenho = {}, cru = new Set()) {
   const base = new Map(), passos = new Map(), procura = new Map(), fundo = new Map();
   const stock = new Map(Object.entries(tenho).filter(([, v]) => v > 0));
   const soma = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
@@ -340,7 +360,7 @@ function planear(pedidos, tenho = {}) {
     const usa = Math.min(stock.get(p) || 0, falta);
     if (usa) { stock.set(p, stock.get(p) - usa); falta -= usa; }
     if (!falta) return;
-    if (!r || cadeia.includes(p)) return soma(base, p, falta);
+    if (!r || cadeia.includes(p) || cru.has(p)) return soma(base, p, falta);
     const k = Math.ceil(falta / (r.qtd || 1));
     soma(passos, p, k);
     fundo.set(p, Math.max(fundo.get(p) || 0, cadeia.length));
@@ -460,21 +480,29 @@ function diretos() {
 }
 const materiais = total => vista === 'diretos' ? diretos() : total.base;
 
-// Quanto dá para fazer de um item só com o que tens. Procura binária sobre o planeador.
-function daPara(p, t) {
-  const chega = n => !planear(new Map([[p, n]]), t).base.size;
+// MAX: sobe todos os itens na mesma proporção até onde chega o que escreveste em Tens.
+// O que deixaste vazio conta como ilimitado: é o que tens de juntar.
+const mdc = (a, b) => b ? mdc(b, a % b) : a;
+function maximo() {
+  const itens = Object.entries(plano).filter(([, n]) => n > 0);
+  const t = tenhoBase(), cru = new Set(Object.keys(t).filter(p => !plano[p]));
+  if (!itens.length || !cru.size) return null;
+  const g = itens.reduce((a, [, n]) => mdc(a, n), 0);
+  const com = k => new Map(itens.map(([p, n]) => [p, n / g * k]));
+  const chega = k => ![...planear(com(k), t, cru).base.keys()].some(m => cru.has(m));
   let lo = 0, hi = 1;
-  while (chega(hi) && hi < 1e6) { lo = hi; hi *= 2; }
+  while (chega(hi)) { lo = hi; hi *= 2; if (hi > 1e6) return null; }
   while (hi - lo > 1) { const m = (lo + hi) >> 1; chega(m) ? lo = m : hi = m; }
-  return lo;
+  return com(lo);
 }
+let aviso = '', passosAbertos = false;
 
 function renderPlano() {
   const itens = Object.keys(plano);
   contaPlano.textContent = itens.length || '';
   if (!itens.length) {
     estruturaPlano = '';
-    planoEl.innerHTML = '<p class="vazio">Ainda não escolheste nada.<br>Nas <b>Receitas</b>, carrega em <b>Calcular</b> num item e aparece aqui tudo o que precisas para o fazer.</p>';
+    planoEl.innerHTML = '<p class="vazio">Procura um item acima, ou carrega em <b>Calcular</b> numa receita.</p>';
     return;
   }
   // As linhas só se refazem quando entram ou saem itens; os números atualizam-se sem perder o cursor.
@@ -484,33 +512,39 @@ function renderPlano() {
     estruturaPlano = estrutura;
     const passos = [...total.passos.keys()];
     planoEl.innerHTML = `
-      <section class="pl"><h2>Vou fazer</h2>
+      <section class="pl">
         <table><tbody>${itens.map(p => `<tr>
-          <td>${icone(p)}${esc(p)}<span class="da" data-v="da:${esc(p)}"></span></td>
-          <td><input type="number" min="0" step="1" inputmode="numeric" value="${plano[p]}" data-pq="${esc(p)}" aria-label="Quantos ${esc(p)} queres fazer"></td>
-          <td><button class="tira" data-tira="${esc(p)}" aria-label="Tirar ${esc(p)}">×</button></td></tr>`).join('')}</tbody></table>
-        <div class="acoes"><span data-v="tempo"></span><button data-limpa>Limpar tudo</button></div>
-        <p class="dica">Para juntar outro item, volta às Receitas e carrega em Calcular.</p>
+          <td>${icone(p)}${esc(p)}</td>
+          <td><div class="qt">
+            <button type="button" data-mais="-1" data-p="${esc(p)}" aria-label="Menos ${esc(p)}">−</button>
+            <input type="number" min="0" step="1" inputmode="numeric" value="${plano[p]}" data-pq="${esc(p)}" aria-label="Quantos ${esc(p)} queres fazer">
+            <button type="button" data-mais="1" data-p="${esc(p)}" aria-label="Mais ${esc(p)}">+</button>
+            <button type="button" class="tira" data-tira="${esc(p)}" aria-label="Tirar ${esc(p)}">×</button>
+          </div></td></tr>`).join('')}</tbody></table>
+        <button type="button" class="btn max" data-max>MAX com o que tens</button>
+        <p class="aviso" data-v="aviso"></p>
       </section>
-      <section class="pl"><h2>Precisas de juntar</h2>
+      <section class="pl">
         <div class="vista">
-          <button class="chip" data-vista="diretos" aria-pressed="${vista === 'diretos'}">Diretos</button>
-          <button class="chip" data-vista="brutos" aria-pressed="${vista === 'brutos'}">Brutos</button>
+          <button type="button" class="chip" data-vista="diretos" aria-pressed="${vista === 'diretos'}">Diretos</button>
+          <button type="button" class="chip" data-vista="brutos" aria-pressed="${vista === 'brutos'}">Brutos</button>
         </div>
-        <p>${vista === 'diretos' ? 'O que entra direto na receita (ex.: as chapas para as peças).' : 'Tudo desde o início, até à madeira e à pedra.'}
-          Escreve quanto já tens para ver o que falta.</p>
-        <table><thead><tr><th>Material</th><th>Precisas</th><th>Tens</th><th>Falta</th></tr></thead>
+        <p>${vista === 'diretos' ? 'O que entra direto na receita.' : 'Tudo desde o início, até à madeira e à pedra.'}
+          Escreve em <b>Tens</b> o que já tens: o MAX usa isso como limite, e o que deixas vazio é o que tens de juntar.</p>
+        <table><thead><tr><th>Material</th><th>Precisas</th><th>Tens</th><th></th></tr></thead>
         <tbody>${[...materiais(total).keys()].map(p => `<tr><td>${icone(p)}${esc(p)}</td><td data-v="precisa:${esc(p)}"></td>
-          <td><input type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${tenho[p] || ''}" data-tem="${esc(p)}" aria-label="Quanto ${esc(p)} já tens"></td>
+          <td><input type="number" min="0" step="1" inputmode="numeric" placeholder="—" value="${tenho[p] || ''}" data-tem="${esc(p)}" aria-label="Quanto ${esc(p)} já tens"></td>
           <td data-v="falta:${esc(p)}"></td></tr>`).join('')}</tbody></table>
       </section>
-      <section class="pl"><h2>Passos</h2>
-        <p>Faz por esta ordem.</p>
-        <ol>${passos.map(p => {
-          const r = receitaDe(p), l = locais[r.local];
-          return `<li data-passo="${esc(p)}">Faz <b data-v="fazer:${esc(p)}"></b> ${icone(p)}${esc(p)}
-            <small><span data-v="crafts:${esc(p)}"></span>${l ? ` em <button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button>` : ''}</small></li>`;
-        }).join('')}</ol>
+      <section class="pl">
+        <details data-passos${passosAbertos ? ' open' : ''}><summary>Passos <small data-v="resumo"></small></summary>
+          <ol>${passos.map(p => {
+            const r = receitaDe(p), l = locais[r.local];
+            return `<li data-passo="${esc(p)}">Faz <b data-v="fazer:${esc(p)}"></b> ${icone(p)}${esc(p)}
+              <small><span data-v="crafts:${esc(p)}"></span>${l ? ` em <button class="ir" data-local="${esc(l.id)}">${esc(l.icone || '📍')} ${esc(l.nome)}</button>` : ''}</small></li>`;
+          }).join('')}</ol>
+        </details>
+        <div class="acoes"><span></span><button data-limpa>Limpar tudo</button></div>
       </section>`;
   }
   atualizarPlano(total);
@@ -522,20 +556,22 @@ function atualizarPlano(total = planear(pedidos())) {
   for (const [p, n] of materiais(total)) {
     const falta = vista === 'diretos' ? Math.max(0, n - (t[p] || 0)) : real.base.get(p) || 0, sobra = (t[p] || 0) - n;
     v('precisa:' + p, num(n));
-    v('falta:' + p, falta ? `<span class="falta">${num(falta)}</span>` : `<span class="ok">✓${sobra > 0 ? ` sobram ${num(sobra)}` : ''}</span>`);
+    v('falta:' + p, falta ? `<span class="falta">faltam ${num(falta)}</span>` : `<span class="ok">✓${sobra > 0 ? ` sobram ${num(sobra)}` : ''}</span>`);
   }
-  let seg = 0;
+  let seg = 0, feitos = 0;
   // As linhas vêm do total (não saltam enquanto escreves); os números já descontam o que tens.
   for (const p of total.passos.keys()) {
     const r = receitaDe(p), k = real.passos.get(p) || 0;
     seg += k * (parseFloat(r.tempo) || 0);
+    if (k) feitos++;
     v('fazer:' + p, num(k * (r.qtd || 1)));
     v('crafts:' + p, plural(k, 'craft', 'crafts'));
     planoEl.querySelector(`[data-passo="${CSS.escape(p)}"]`).hidden = !k; // já tens que chegue
   }
-  v('tempo', seg ? `Demora ${duracao(seg)} a fazer tudo.` : '');
-  const algum = Object.keys(t).length > 0;
-  for (const p in plano) v('da:' + p, algum ? `Com o que tens dá para ${num(daPara(p, t))}` : '');
+  v('resumo', `(${feitos})${seg ? ` · ${duracao(seg)}` : ''}`);
+  // Quantidades mudadas por −/+ ou MAX (a caixa onde estás a escrever não se mexe).
+  for (const el of planoEl.querySelectorAll('[data-pq]')) if (el !== document.activeElement) el.value = plano[el.dataset.pq];
+  v('aviso', aviso);
 }
 
 
@@ -548,17 +584,44 @@ planoEl.addEventListener('input', e => {
   if (t.dataset.pq) plano[t.dataset.pq] = n;
   else if (t.dataset.tem) n ? tenho[t.dataset.tem] = n : delete tenho[t.dataset.tem];
   else return;
+  aviso = '';
   guardar();
   renderPlano();
+});
+planoEl.addEventListener('toggle', e => { if (e.target.matches('[data-passos]')) passosAbertos = e.target.open; }, true);
+// Juntar item: a lista sugere os itens; ao escolher um, entra na calculadora.
+const juntar = document.getElementById('juntar');
+document.getElementById('itensCalc').innerHTML = [...new Set(CRAFTS.filter(c => ings(c).length).map(c => c.produto))]
+  .sort((a, b) => a.localeCompare(b, 'pt')).map(p => `<option value="${esc(p)}">`).join('');
+juntar.addEventListener('input', () => {
+  const p = juntar.value.trim();
+  if (!receitaDe(p)) return;
+  if (!plano[p]) plano[p] = receitaDe(p).qtd || 1;
+  juntar.value = ''; aviso = '';
+  guardar(); renderPlano();
 });
 planoEl.addEventListener('click', e => {
   const local = e.target.closest('[data-local]');
   if (local) return irPara(local.dataset.local);
   const v = e.target.closest('[data-vista]');
   if (v) { vista = v.dataset.vista; return renderPlano(); }
+  const mais = e.target.closest('[data-mais]');
+  if (mais) { const p = mais.dataset.p; plano[p] = Math.max(0, (plano[p] || 0) + +mais.dataset.mais); aviso = ''; guardar(); return renderPlano(); }
+  if (e.target.closest('[data-max]')) {
+    const r = maximo();
+    if (!r) aviso = Object.keys(tenhoBase()).length ? 'Nada do que escreveste em Tens limita estes itens.' : 'Escreve primeiro em Tens quanto tens dos materiais.';
+    else if (![...r.values()].some(n => n)) aviso = 'Com o que tens não dá para nenhum.';
+    else {
+      for (const [p, n] of r) plano[p] = n;
+      const n = [...r.values()];
+      aviso = n.length === 1 ? `Dá para ${num(n[0])}.` : n.every(x => x === n[0]) ? `Dá para ${num(n[0])} de cada.` : 'É o máximo com o que tens.';
+      guardar();
+    }
+    return renderPlano();
+  }
   const tira = e.target.closest('[data-tira]');
   if (tira) { delete plano[tira.dataset.tira]; guardar(); return renderPlano(); }
-  if (e.target.closest('[data-limpa]')) { for (const p in plano) delete plano[p]; guardar(); renderPlano(); }
+  if (e.target.closest('[data-limpa]')) { for (const p in plano) delete plano[p]; aviso = ''; guardar(); renderPlano(); }
 });
 contaPlano.textContent = Object.keys(plano).length || '';
 
