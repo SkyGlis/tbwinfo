@@ -115,3 +115,9 @@ window.ICONES = {
 };
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) ICONES[c.produto] = '📘';
 for (const c of CRAFTS) if (c.local === 'craft-armas') ICONES[c.produto] ??= '🔫';
+
+// Outros pontos no mapa (sem receitas). Posições aproximadas, tiradas do mapa do Crafts_TBW.
+window.PONTOS = [
+  { nome: 'Venda de droga',    x: -1263, y: 4924,  icone: '💊', cor: '#7b4fa3', notas: 'Posição aproximada.' },
+  { nome: 'Venda de petróleo', x: -405,  y: -2723, icone: '🛢️', cor: '#3a3d42', notas: 'Posição aproximada.' },
+];
