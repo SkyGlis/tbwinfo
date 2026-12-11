@@ -94,6 +94,45 @@ for (const [arma, folhas] of Object.entries({
   'Pistola': 10, 'Pump Shotgun': 50, 'Revolver': 50, 'Special Carbine': 50, 'Tatical Rifle': 40, 'Tec-9': 20,
 })) CRAFTS.push({ produto: `Blueprint ${arma}`, qtd: 1, local: 'craft-armas', ingredientes: { 'Folha de papel': folhas }, tempo: '30s' });
 
+// Categoria de cada receita (para filtrar o catálogo). Não muda nenhuma receita.
+window.CATEGORIAS = [
+  { id: 'armas', nome: 'Armas', icone: '🔫' },
+  { id: 'pecas', nome: 'Peças de arma', icone: '⚙️' },
+  { id: 'blueprints', nome: 'Blueprints', icone: '📘' },
+  { id: 'acessorios', nome: 'Acessórios', icone: '🎯' },
+  { id: 'municao', nome: 'Munição', icone: '💥' },
+  { id: 'materiais', nome: 'Materiais', icone: '🪨' },
+  { id: 'drogas', nome: 'Drogas', icone: '🌿' },
+  { id: 'comida', nome: 'Comida', icone: '🍲' },
+  { id: 'utilidades', nome: 'Utilidades', icone: '🧰' },
+];
+{
+  const por = {
+    municao: ['.44 Magnum', 'Shells', 'Gunpowder', 'Arrow Ammo'],
+    materiais: ['Carvão', 'Cobre', 'Ferro', 'Sulfur', 'Chapa de Cobre', 'Chapa de Ferro', 'Tabua', 'Folha de papel'],
+    utilidades: ['Lockpick', 'Gasolina 2T'],
+    drogas: ['Erva', 'Cocaína', 'Meta', 'Embalagem de Cocaína'],
+    pecas: ['Mola', 'Gatilho', 'Cano', 'Corpo de arma'],
+    armas: ['SNS Pistol', 'Crossbow'],
+  };
+  const de = {};
+  for (const [cat, lista] of Object.entries(por)) for (const p of lista) de[p] = cat;
+  for (const c of CRAFTS) {
+    c.categoria = de[c.produto]
+      || (c.produto.startsWith('Blueprint ') ? 'blueprints'
+      : c.local === 'mesa-cozinha' ? 'comida'
+      : c.local === 'mesa-acessorios' ? 'acessorios'
+      : c.local === 'craft-armas' ? 'armas' : 'utilidades');
+  }
+}
+
+// Tipo de cada estação (para a legenda e os filtros do mapa).
+window.TIPOS = { craft: 'Craft', processo: 'Processamento', apanha: 'Apanha', mesa: 'Mesa portátil' };
+for (const l of LOCAIS) {
+  l.tipo = l.id.startsWith('apanha') ? 'apanha' : l.id.startsWith('processo') || l.id === 'serracao' ? 'processo'
+    : l.x == null ? 'mesa' : 'craft';
+}
+
 // Imagem de cada item na lista (emoji). Itens sem imagem aqui mostram a inicial num quadrado.
 window.ICONES = {
   '.44 Magnum': '🔫', 'SNS Pistol': '🔫', 'Crossbow': '🏹', 'Arrow Ammo': '🎯',
