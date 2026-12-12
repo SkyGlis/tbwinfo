@@ -4,6 +4,7 @@ import { norm, realce, procurar, pontuar } from './pesquisa.js';
 import { montarMapa, selecionarNoMapa } from './mapa.js';
 
 const { LOCAIS, CRAFTS, ICONES, CATEGORIAS, TIPOS } = window;
+const IMAGENS = window.IMAGENS || {};
 const motor = criarMotor(CRAFTS);
 const locais = Object.fromEntries(LOCAIS.map(l => [l.id, l]));
 const cats = Object.fromEntries(CATEGORIAS.map(c => [c.id, c]));
@@ -45,6 +46,7 @@ const SVG = {
 
 // Imagem do item: emoji de ICONES, ou a inicial num quadrado com cor tirada do nome.
 function ico(nome, classe = '') {
+  if (IMAGENS[nome]) return `<span class="ico img ${classe}" aria-hidden="true"><img src="${IMAGENS[nome]}" alt="" loading="lazy" decoding="async"></span>`;
   if (ICONES[nome]) return `<span class="ico ${classe}" aria-hidden="true">${ICONES[nome]}</span>`;
   const h = [...nome].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % 360;
   return `<span class="ico mono ${classe}" aria-hidden="true" style="--h:${h}">${esc(nome.trim()[0] || '?').toUpperCase()}</span>`;

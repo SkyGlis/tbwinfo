@@ -155,6 +155,21 @@ window.ICONES = {
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) ICONES[c.produto] = '📘';
 for (const c of CRAFTS) if (c.local === 'craft-armas') ICONES[c.produto] ??= '🔫';
 
+// Imagens recortadas dos prints do inventário (img/itens/<nome sem acentos>.webp). Quem não tem imagem fica com o emoji.
+// 'Carregador Rifle' = "Extended Rifle Clip" no jogo; 'Drum (Carregador Tambor)' = "Rifle Drum"; 'Silenciador Tático' = "Tactical Suppressor".
+window.IMAGENS = {};
+const ficheiro = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+for (const n of [
+  'Anchova', 'Atum', 'Atum Enlatado', 'Batata', 'Caldeirada', 'Cano', 'Carne Assada', 'Carne Cozinhada', 'Carregador Rifle',
+  'Cebola', 'Cenoura', 'Chapa de Cobre', 'Chapa de Ferro', 'Cobre', 'Cocaína', 'Colete', 'Corpo de arma', 'Couro', 'Deagle',
+  'Drum (Carregador Tambor)', 'Embalagem de Cocaína', 'Ferro', 'Folha de papel', 'Gasolina', 'Gasolina 2T', 'Gatilho', 'Grip',
+  'Guisado', 'Heavy Rifle', 'Lata de Feijões', 'Lulas Enlatadas', 'Lulas com Batata', 'Madeira', 'Mola', 'Pedra', 'Pepino',
+  'Plástico', 'Salada', 'Salada de Atum', 'Salmão', 'Salmão Assado', 'Salsichas Enlatadas', 'Salsichas com Feijão',
+  'Sardinha Enlatada', 'Sardinha com Batata', 'Scrap Metal', 'Silenciador Tático', 'Special Carbine', 'Tabua',
+  'Tactical Rifle', 'Tecido', 'Tomate', 'Truta',
+]) IMAGENS[n] = `img/itens/${ficheiro(n)}.webp`;
+for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) IMAGENS[c.produto] = 'img/itens/blueprint.webp';
+
 // Outros pontos no mapa (sem receitas). Posições aproximadas, tiradas do mapa do Crafts_TBW.
 window.PONTOS = [
   { nome: 'Venda de droga',    x: -1263, y: 4924,  icone: '💊', cor: '#7b4fa3', notas: 'Posição aproximada.' },

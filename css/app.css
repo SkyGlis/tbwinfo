@@ -463,3 +463,11 @@ body[data-pagina="mapa"] { padding-bottom: 0; }
   .catalogo .chips { flex-wrap: nowrap; overflow-x: auto; margin-left: calc(-1 * var(--esp)); margin-right: calc(-1 * var(--esp)); padding: 0 var(--esp) 4px; scrollbar-width: none; }
   .mp-info { max-height: 70%; }
 }
+
+/* Imagens dos itens (recortadas do inventário do jogo): um pouco maiores que os emoji, para se verem bem. */
+.ico.img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ico.img { transform: scale(1.15); }
+.tile .ico.img { width: 36px; height: 36px; transform: none; }
+.tile.pq .ico.img { width: 30px; height: 30px; }
+.tile.gr .ico.img { width: 64px; height: 64px; }
+.slot .ico.img { width: 46px; height: 46px; transform: none; }
