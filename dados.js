@@ -20,13 +20,13 @@ window.LOCAIS = [
   { id: 'craft-armas', nome: 'Craft de Armas', x: 2790, y: -740, icone: '🔫', cor: '#b03a3a',
     notas: 'Costa de Palomino Highlands, na zona da Gruta (estrada de terra em S junto ao mar). Faz as armas, as peças (Mola, Gatilho, Cano, Corpo de arma), a Folha de papel e as Blueprints.' },
   { id: 'mesa-acessorios', nome: 'Acessórios de Armas', x: 85, y: 3725, icone: '🎯', cor: '#a04a5a',
-    notas: 'Em Stab City. Receitas tiradas de uma tabela da comunidade (sem tempos).' },
+    notas: 'Em Stab City. Acessórios, Colete e todas as balas. Receitas tiradas de tabelas da comunidade (sem tempos).' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
 // Sem ingredientes = apanha no local (qtd opcional).
 window.CRAFTS = [
-  { produto: '.44 Magnum',  qtd: 10, local: 'craft-geral', ingredientes: { 'Gunpowder': 65, 'Shells': 25 }, tempo: '10s' },
+  { produto: '.44 Magnum',  qtd: 10, local: 'mesa-acessorios', ingredientes: { 'Gunpowder': 65, 'Shells': 25 }, tempo: '10s' },
   { produto: 'Gasolina 2T', qtd: 30, local: 'craft-geral', ingredientes: { 'Gasolina': 1, 'Óleo': 1, 'Plástico': 1 }, tempo: '10s' },
   { produto: 'Carvão',      qtd: 20, local: 'craft-geral', ingredientes: { 'Madeira': 2 }, tempo: '3s' },
   { produto: 'Cobre',       qtd: 8,  local: 'craft-geral', ingredientes: { 'Carvão': 4, 'Pedra': 4 }, tempo: '3s' },
@@ -38,9 +38,9 @@ window.CRAFTS = [
   { produto: 'Sulfur',      qtd: 2,  local: 'craft-geral', ingredientes: { 'Carvão': 1, 'Pedra': 1 }, tempo: '3s' },
   { produto: 'Crossbow',    qtd: 1,  local: 'craft-geral', ingredientes: { 'Cobre': 75, 'Ferro': 150 }, tempo: '10s' },
   // Balas: tabela "para fazer 1.000 balas" (pólvora + 1000 shells), aqui dividida por 100.
-  // ponytail: lote de 10 e Craft Geral assumidos (como a .44); corrigir qtd/local/tempo quando houver print da receita.
+  // Todas as balas são no Acessórios de Armas. ponytail: lote de 10 assumido (como a .44); corrigir qtd/tempo quando houver print da receita.
   ...Object.entries({ '5.56x45': 20, '7.62x39': 20, '9mm': 10, '.50 AE': 15, '12 Gauge': 12, '.45 ACP': 17, '.38 LC': 30, '.50 Ball': 15 })
-    .map(([produto, polvora]) => ({ produto, qtd: 10, local: 'craft-geral', ingredientes: { 'Gunpowder': polvora, 'Shells': 10 } })),
+    .map(([produto, polvora]) => ({ produto, qtd: 10, local: 'mesa-acessorios', ingredientes: { 'Gunpowder': polvora, 'Shells': 10 } })),
   { produto: 'SNS Pistol',  qtd: 1,  local: 'craft-geral', ingredientes: { 'Cobre': 400, 'Ferro': 600 }, tempo: '60s' },
 
   { produto: 'Erva',    local: 'apanha-erva-coca', ingredientes: {} },
