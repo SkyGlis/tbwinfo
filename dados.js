@@ -37,6 +37,10 @@ window.CRAFTS = [
   { produto: 'Shells',      qtd: 10, local: 'craft-geral', ingredientes: { 'Carvão': 1, 'Ferro': 2 }, tempo: '4s' },
   { produto: 'Sulfur',      qtd: 2,  local: 'craft-geral', ingredientes: { 'Carvão': 1, 'Pedra': 1 }, tempo: '3s' },
   { produto: 'Crossbow',    qtd: 1,  local: 'craft-geral', ingredientes: { 'Cobre': 75, 'Ferro': 150 }, tempo: '10s' },
+  // Balas: tabela "para fazer 1.000 balas" (pólvora + 1000 shells), aqui dividida por 100.
+  // ponytail: lote de 10 e Craft Geral assumidos (como a .44); corrigir qtd/local/tempo quando houver print da receita.
+  ...Object.entries({ '5.56x45': 20, '7.62x39': 20, '9mm': 10, '.50 AE': 15, '12 Gauge': 12, '.45 ACP': 17, '.38 LC': 30, '.50 Ball': 15 })
+    .map(([produto, polvora]) => ({ produto, qtd: 10, local: 'craft-geral', ingredientes: { 'Gunpowder': polvora, 'Shells': 10 } })),
   { produto: 'SNS Pistol',  qtd: 1,  local: 'craft-geral', ingredientes: { 'Cobre': 400, 'Ferro': 600 }, tempo: '60s' },
 
   { produto: 'Erva',    local: 'apanha-erva-coca', ingredientes: {} },
@@ -108,7 +112,7 @@ window.CATEGORIAS = [
 ];
 {
   const por = {
-    municao: ['.44 Magnum', 'Shells', 'Gunpowder', 'Arrow Ammo'],
+    municao: ['.44 Magnum', 'Shells', 'Gunpowder', 'Arrow Ammo', '5.56x45', '7.62x39', '9mm', '.50 AE', '12 Gauge', '.45 ACP', '.38 LC', '.50 Ball'],
     materiais: ['Carvão', 'Cobre', 'Ferro', 'Sulfur', 'Chapa de Cobre', 'Chapa de Ferro', 'Tabua', 'Folha de papel'],
     utilidades: ['Lockpick', 'Gasolina 2T'],
     drogas: ['Erva', 'Cocaína', 'Meta', 'Embalagem de Cocaína'],
@@ -135,7 +139,7 @@ for (const l of LOCAIS) {
 
 // Imagem de cada item na lista (emoji). Itens sem imagem aqui mostram a inicial num quadrado.
 window.ICONES = {
-  '.44 Magnum': '🔫', 'SNS Pistol': '🔫', 'Crossbow': '🏹', 'Arrow Ammo': '🎯',
+  '.44 Magnum': '🔫', '.38 LC': '🔫', '.50 Ball': '🔫', 'SNS Pistol': '🔫', 'Crossbow': '🏹', 'Arrow Ammo': '🎯',
   'Gunpowder': '🧨', 'Shells': '💥', 'Lockpick': '🗝️', 'Scrap Metal': '🔩',
   'Gasolina': '⛽', 'Gasolina 2T': '🛢️', 'Óleo': '🫗', 'Plástico': '🧴',
   'Madeira': '🪵', 'Carvão': '⚫', 'Pedra': '🪨', 'Sulfur': '🟡',
@@ -166,7 +170,7 @@ for (const n of [
   'Guisado', 'Heavy Rifle', 'Lata de Feijões', 'Lulas Enlatadas', 'Lulas com Batata', 'Madeira', 'Mola', 'Pedra', 'Pepino',
   'Plástico', 'Salada', 'Salada de Atum', 'Salmão', 'Salmão Assado', 'Salsichas Enlatadas', 'Salsichas com Feijão',
   'Sardinha Enlatada', 'Sardinha com Batata', 'Scrap Metal', 'Silenciador Tático', 'Special Carbine', 'Tabua',
-  'Tactical Rifle', 'Tecido', 'Tomate', 'Truta',
+  'Tactical Rifle', 'Tecido', 'Tomate', 'Truta', '.45 ACP', '.50 AE', '12 Gauge', '5.56x45', '7.62x39', '9mm',
 ]) IMAGENS[n] = `img/itens/${ficheiro(n)}.webp`;
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) IMAGENS[c.produto] = 'img/itens/blueprint.webp';
 
