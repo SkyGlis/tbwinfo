@@ -171,6 +171,7 @@ for (const n of [
   'Plástico', 'Salada', 'Salada de Atum', 'Salmão', 'Salmão Assado', 'Salsichas Enlatadas', 'Salsichas com Feijão',
   'Sardinha Enlatada', 'Sardinha com Batata', 'Scrap Metal', 'Silenciador Tático', 'Special Carbine', 'Tabua',
   'Tactical Rifle', 'Tecido', 'Tomate', 'Truta', '.45 ACP', '.50 AE', '12 Gauge', '5.56x45', '7.62x39', '9mm',
+  'Carregador MG Clip', 'Bala de Carro', // Bala de Carro ainda sem receita no site
 ]) IMAGENS[n] = `img/itens/${ficheiro(n)}.webp`;
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) IMAGENS[c.produto] = 'img/itens/blueprint.webp';
 
