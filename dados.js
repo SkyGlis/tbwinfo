@@ -21,6 +21,8 @@ window.LOCAIS = [
     notas: 'Costa de Palomino Highlands, na zona da Gruta (estrada de terra em S junto ao mar). Faz as armas, as peças (Mola, Gatilho, Cano, Corpo de arma), a Folha de papel e as Blueprints.' },
   { id: 'mesa-acessorios', nome: 'Acessórios de Armas', x: 85, y: 3725, icone: '🎯', cor: '#a04a5a',
     notas: 'Em Stab City. Acessórios, Colete e todas as balas. Receitas tiradas de tabelas da comunidade (sem tempos).' },
+  { id: 'processo-petroleo', nome: 'Processo de Petróleo', x: 7350, y: 7440, icone: '🛢️', cor: '#c0392b',
+    notas: 'Crafting Station 27 (OX 27). No mar, ao largo da costa nordeste (Mount Gordo). Posição estimada pelo mapa do jogo.' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -64,6 +66,8 @@ window.CRAFTS = [
   { produto: 'Corpo de arma', qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 6, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
   { produto: 'Cano',          qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 6 }, tempo: '5.5s' },
   { produto: 'Gatilho',       qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
+
+  { produto: 'Barril de Petróleo', qtd: 1, local: 'processo-petroleo', ingredientes: { 'Barril': 1 }, tempo: '25s' },
 
   { produto: 'Tabua', qtd: 1, local: 'serracao', ingredientes: { 'Madeira': 7 }, tempo: '2s' },
   { produto: 'Folha de papel', qtd: 1, local: 'craft-armas', ingredientes: { 'Tabua': 3 }, tempo: '2.5s' },
@@ -113,7 +117,7 @@ window.CATEGORIAS = [
 {
   const por = {
     municao: ['.44 Magnum', 'Shells', 'Gunpowder', 'Arrow Ammo', '5.56x45', '7.62x39', '9mm', '.50 AE', '12 Gauge', '.45 ACP', '.38 LC', '.50 Ball'],
-    materiais: ['Carvão', 'Cobre', 'Ferro', 'Sulfur', 'Chapa de Cobre', 'Chapa de Ferro', 'Tabua', 'Folha de papel'],
+    materiais: ['Barril de Petróleo', 'Carvão', 'Cobre', 'Ferro', 'Sulfur', 'Chapa de Cobre', 'Chapa de Ferro', 'Tabua', 'Folha de papel'],
     utilidades: ['Lockpick', 'Gasolina 2T'],
     drogas: ['Erva', 'Cocaína', 'Meta', 'Embalagem de Cocaína'],
     pecas: ['Mola', 'Gatilho', 'Cano', 'Corpo de arma'],
@@ -151,7 +155,7 @@ window.ICONES = {
   'Lulas com Batata': '🦑', 'Caldeirada': '🍲', 'Carne Assada': '🍖', 'Guisado': '🥘', 'Salada de Atum': '🥗',
   'Salada': '🥗', 'Salmão Assado': '🍣', 'Sardinha com Batata': '🐟', 'Salsichas com Feijão': '🌭',
   'Mola': '🌀', 'Corpo de arma': '🔫', 'Cano': '🔩', 'Gatilho': '☝️',
-  'Tabua': '📏', 'Folha de papel': '📄',
+  'Tabua': '📏', 'Folha de papel': '📄', 'Barril': '🛢️', 'Barril de Petróleo': '🛢️',
   'Mira': '🎯', 'Silenciador Tático': '🔇', 'Silenciador': '🔇', 'Carregador Pistola': '🔋', 'Carregador SMG': '🔋',
   'Carregador Rifle': '🔋', 'Carregador MG Clip': '🔋', 'Extended Shotgun Clip': '🔋', 'Drum (Carregador Tambor)': '🥁',
   'Grip': '✊', 'Lanterna Tática': '🔦', 'Lanterna Peito': '🔦', 'Colete': '🦺', 'Couro': '🟫', 'Tecido': '🧵',
@@ -171,7 +175,7 @@ for (const n of [
   'Plástico', 'Salada', 'Salada de Atum', 'Salmão', 'Salmão Assado', 'Salsichas Enlatadas', 'Salsichas com Feijão',
   'Sardinha Enlatada', 'Sardinha com Batata', 'Scrap Metal', 'Silenciador Tático', 'Special Carbine', 'Tabua',
   'Tactical Rifle', 'Tecido', 'Tomate', 'Truta', '.45 ACP', '.50 AE', '12 Gauge', '5.56x45', '7.62x39', '9mm',
-  'Carregador MG Clip', 'Bala de Carro', // Bala de Carro ainda sem receita no site
+  'Carregador MG Clip', 'Bala de Carro', 'Barril', 'Barril de Petróleo', // Bala de Carro ainda sem receita no site
 ]) IMAGENS[n] = `img/itens/${ficheiro(n)}.webp`;
 for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) IMAGENS[c.produto] = 'img/itens/blueprint.webp';
 
