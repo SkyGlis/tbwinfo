@@ -103,3 +103,9 @@ test('árvore de dependências com lotes', () => {
   assert.equal(cobre.n, 6);
   assert.equal(cobre.crafts, 1);
 });
+
+test('Dinheiro é matéria-prima: comprar Barris não puxa a venda de petróleo', () => {
+  const r = m.planear(new Map([['Barril de Petróleo', 2]]));
+  assert.deepEqual([...r.base], [['Dinheiro', 700]]);
+  assert.equal(m.receitaDe('Lockpick').local, 'craft-geral');
+});

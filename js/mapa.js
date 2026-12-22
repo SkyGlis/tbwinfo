@@ -2,7 +2,7 @@
 let ctx, map, L, pronto;
 const marcadores = {};
 let selecionada = null, oficinas, pontos;
-const visiveis = { craft: true, processo: true, apanha: true, mesa: true, oficinas: true, vendas: true };
+const visiveis = { craft: true, processo: true, apanha: true, mesa: true, loja: true, oficinas: true, vendas: true };
 const VISTA_INICIAL = [[-4000, -3800], [8000, 4500]];
 const CAYO = [[-6150, 3700], [-4150, 5700]];
 

@@ -9,7 +9,8 @@ export function criarMotor(crafts) {
   // Primeira receita com ingredientes de cada produto (as apanhas não têm ingredientes).
   const receitas = new Map();
   for (const c of crafts) {
-    if (Object.keys(c.ingredientes || {}).length && !receitas.has(c.produto)) receitas.set(c.produto, c);
+    // ponytail: Dinheiro nunca se "fabrica" no planeador (vendê-lo puxaria a cadeia toda para trás); fica matéria-prima.
+    if (c.produto !== 'Dinheiro' && Object.keys(c.ingredientes || {}).length && !receitas.has(c.produto)) receitas.set(c.produto, c);
   }
   const receitaDe = p => receitas.get(p);
   const ings = r => Object.entries(r?.ingredientes || {});

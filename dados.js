@@ -23,6 +23,10 @@ window.LOCAIS = [
     notas: 'Em Stab City. Acessórios, Colete e todas as balas. Receitas tiradas de tabelas da comunidade (sem tempos).' },
   { id: 'processo-petroleo', nome: 'Processo de Petróleo', x: 7350, y: 7440, icone: '🛢️', cor: '#c0392b',
     notas: 'Crafting Station 27 (OX 27). No mar, ao largo da costa nordeste (Mount Gordo). Posição estimada pelo mapa do jogo.' },
+  { id: 'loja-ilegal', nome: 'Loja Ilegal', x: -330, y: 6085, icone: '🛒', cor: '#b03a3a',
+    notas: 'Paleto Bay, na Ammu-Nation (postal 3020). Compra-se com dinheiro.' },
+  { id: 'venda-petroleo', nome: 'Venda de Petróleo', x: -432, y: -2710, icone: '💰', cor: '#3a3d42',
+    notas: 'Crafting Station 29 (OX 29), no cais de Elysian Island. Vende-se o Petróleo Refinado.' },
 ];
 
 // Uma entrada por receita. local = id de um local acima (ou null se ainda não se sabe onde).
@@ -68,6 +72,12 @@ window.CRAFTS = [
   { produto: 'Gatilho',       qtd: 1, local: 'craft-armas', ingredientes: { 'Chapa de Cobre': 3, 'Scrap Metal': 2, 'Chapa de Ferro': 3 }, tempo: '5.5s' },
 
   { produto: 'Barril de Petróleo', qtd: 1, local: 'processo-petroleo', ingredientes: { 'Barril': 1 }, tempo: '25s' },
+
+  // Compras e vendas: Dinheiro conta como ingrediente/produto (o motor de cálculo não "fabrica" Dinheiro).
+  { produto: 'Lockpick',   qtd: 1, local: 'loja-ilegal', ingredientes: { 'Dinheiro': 1000 } },
+  { produto: 'Barril',     qtd: 1, local: 'loja-ilegal', ingredientes: { 'Dinheiro': 350 } },
+  { produto: 'Comprimido', qtd: 1, local: 'loja-ilegal', ingredientes: { 'Dinheiro': 90000 } },
+  { produto: 'Dinheiro',   qtd: 2500, local: 'venda-petroleo', ingredientes: { 'Petróleo Refinado': 1 }, tempo: '9s' },
 
   { produto: 'Tabua', qtd: 1, local: 'serracao', ingredientes: { 'Madeira': 7 }, tempo: '2s' },
   { produto: 'Folha de papel', qtd: 1, local: 'craft-armas', ingredientes: { 'Tabua': 3 }, tempo: '2.5s' },
@@ -117,7 +127,7 @@ window.CATEGORIAS = [
 {
   const por = {
     municao: ['.44 Magnum', 'Shells', 'Gunpowder', 'Arrow Ammo', '5.56x45', '7.62x39', '9mm', '.50 AE', '12 Gauge', '.45 ACP', '.38 LC', '.50 Ball'],
-    materiais: ['Barril de Petróleo', 'Carvão', 'Cobre', 'Ferro', 'Sulfur', 'Chapa de Cobre', 'Chapa de Ferro', 'Tabua', 'Folha de papel'],
+    materiais: ['Barril', 'Barril de Petróleo', 'Carvão', 'Cobre', 'Ferro', 'Sulfur', 'Chapa de Cobre', 'Chapa de Ferro', 'Tabua', 'Folha de papel'],
     utilidades: ['Lockpick', 'Gasolina 2T'],
     drogas: ['Erva', 'Cocaína', 'Meta', 'Embalagem de Cocaína'],
     pecas: ['Mola', 'Gatilho', 'Cano', 'Corpo de arma'],
@@ -135,9 +145,9 @@ window.CATEGORIAS = [
 }
 
 // Tipo de cada estação (para a legenda e os filtros do mapa).
-window.TIPOS = { craft: 'Craft', processo: 'Processamento', apanha: 'Apanha', mesa: 'Mesa portátil' };
+window.TIPOS = { craft: 'Craft', processo: 'Processamento', apanha: 'Apanha', mesa: 'Mesa portátil', loja: 'Loja / Venda' };
 for (const l of LOCAIS) {
-  l.tipo = l.id.startsWith('apanha') ? 'apanha' : l.id.startsWith('processo') || l.id === 'serracao' ? 'processo'
+  l.tipo = l.id.startsWith('loja') || l.id.startsWith('venda') ? 'loja' : l.id.startsWith('apanha') ? 'apanha' : l.id.startsWith('processo') || l.id === 'serracao' ? 'processo'
     : l.x == null ? 'mesa' : 'craft';
 }
 
@@ -156,6 +166,7 @@ window.ICONES = {
   'Salada': '🥗', 'Salmão Assado': '🍣', 'Sardinha com Batata': '🐟', 'Salsichas com Feijão': '🌭',
   'Mola': '🌀', 'Corpo de arma': '🔫', 'Cano': '🔩', 'Gatilho': '☝️',
   'Tabua': '📏', 'Folha de papel': '📄', 'Barril': '🛢️', 'Barril de Petróleo': '🛢️',
+  'Dinheiro': '💵', 'Comprimido': '💊', 'Petróleo Refinado': '🛢️',
   'Mira': '🎯', 'Silenciador Tático': '🔇', 'Silenciador': '🔇', 'Carregador Pistola': '🔋', 'Carregador SMG': '🔋',
   'Carregador Rifle': '🔋', 'Carregador MG Clip': '🔋', 'Extended Shotgun Clip': '🔋', 'Drum (Carregador Tambor)': '🥁',
   'Grip': '✊', 'Lanterna Tática': '🔦', 'Lanterna Peito': '🔦', 'Colete': '🦺', 'Couro': '🟫', 'Tecido': '🧵',
@@ -182,6 +193,4 @@ for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) IMAGENS[c.produt
 // Outros pontos no mapa (sem receitas). Posições aproximadas, tiradas do mapa do Crafts_TBW.
 window.PONTOS = [
   { nome: 'Venda de droga',    x: -1263, y: 4924,  icone: '💊', cor: '#7b4fa3', notas: 'Posição aproximada.' },
-  { nome: 'Venda de petróleo', x: -432,  y: -2710, icone: '🛢️', cor: '#3a3d42', notas: 'Crafting Station 29 (OX 29), no cais de Elysian Island. 1 Petróleo Refinado = 2.500 $ (9 s).' },
-  { nome: 'Loja Ilegal',       x: -330,  y: 6085,  icone: '🛒', cor: '#b03a3a', notas: 'Paleto Bay, na Ammu-Nation (postal 3020). Compra: Lockpick 1.000 $, Barril 350 $, Comprimido 90.000 $.' },
 ];
