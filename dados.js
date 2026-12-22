@@ -183,4 +183,5 @@ for (const c of CRAFTS) if (c.produto.startsWith('Blueprint ')) IMAGENS[c.produt
 window.PONTOS = [
   { nome: 'Venda de droga',    x: -1263, y: 4924,  icone: '💊', cor: '#7b4fa3', notas: 'Posição aproximada.' },
   { nome: 'Venda de petróleo', x: -432,  y: -2710, icone: '🛢️', cor: '#3a3d42', notas: 'Crafting Station 29 (OX 29), no cais de Elysian Island. 1 Petróleo Refinado = 2.500 $ (9 s).' },
+  { nome: 'Loja Ilegal',       x: -330,  y: 6085,  icone: '🛒', cor: '#b03a3a', notas: 'Paleto Bay, na Ammu-Nation (postal 3020). Compra: Lockpick 1.000 $, Barril 350 $, Comprimido 90.000 $.' },
 ];
